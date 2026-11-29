@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Data.Odbc;
 
 
 
@@ -14,6 +15,10 @@ public class Enemy : Unit
     protected Timer stunTimer;
     public bool isStunned;
 
+    public Timer dotTimer;
+    private double dotCounter;
+    private double dotStregnth;
+    private double dotMaxStack;
 
     public Enemy()
     {
@@ -28,6 +33,10 @@ public class Enemy : Unit
         this.targetPriority = new List<IFriendly>();
         this.targetIndex = targetIndex;
         this.threat = 0;
+        this.dotTimer = new Timer();
+        this.dotCounter = 0;
+        this.dotStregnth = 0;
+        AddChild(dotTimer);
     }
 
     //doesn't need a signal since the player units will be in the scene always.
@@ -83,6 +92,37 @@ public class Enemy : Unit
         isStunned = false;
         attackTimer.Start();
 
+    }
+
+    public void dotTimerConfig(Timer timer, Unit unit)
+    {
+        
+        dotTimer.WaitTime = 4f;
+        dotTimer.OneShot = false;
+        dotTimer.PauseMode = PauseModeEnum.Inherit;
+        dotTimer.Autostart = false;
+        dotTimer.Connect("timeout",this,nameof(dotTimerTimeout));
+
+    }
+    public void damageOverTime(double count, double strength)
+    {
+        
+        dotCounter += count;
+        if (dotCounter > dotMaxStack)
+        {
+            dotCounter = dotMaxStack;
+        }
+        dotStregnth = strength;
+        dotTimer.Start();
+    }
+    public void dotTimerTimeout()
+    {
+        currentHp = currentHp - dotStregnth;
+        dotCounter--;
+        if(dotCounter <= 0)
+        {
+            dotTimer.Stop();
+        }
     }
 
 }
