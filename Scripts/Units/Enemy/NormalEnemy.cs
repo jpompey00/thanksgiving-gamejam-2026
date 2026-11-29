@@ -54,6 +54,11 @@ public class NormalEnemy : Enemy
             healthBar.Value = 0;
         }
         //GD.Print(dotTimer.TimeLeft);
+
+        if(healthBar.Value == 0 && !isDead)
+        {
+            sendDeathSignal(this);
+        }
     }
 
     public void timerSetup()

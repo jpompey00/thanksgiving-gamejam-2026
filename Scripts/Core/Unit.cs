@@ -16,6 +16,7 @@ public class Unit : Control
     public Timer attackTimer { get; set; }
     protected ProgressBar attackIntervalBar;
     protected ProgressBar healthBar;
+    public bool isDead;
 
     // Godot needs a parameterless constructor to instance Node scripts
     public Unit()
@@ -29,6 +30,7 @@ public class Unit : Control
         this.def = def;
         this.damagePerAttack = damagePerSecond;
         this.attackSpeed = attackSpeed;
+        this.isDead = false;
     }
 
     public void calculateDamage(double damage)

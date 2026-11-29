@@ -19,6 +19,9 @@ public class Enemy : Unit
     private double dotCounter;
     private double dotStregnth;
     private double dotMaxStack = 30;
+    
+    [Signal]
+    public delegate void emitDeathSignal(Enemy enemy);
 
     public Enemy()
     {
@@ -128,6 +131,10 @@ public class Enemy : Unit
         {
             dotTimer.Stop();
         }
+    public void sendDeathSignal(Enemy enemy)
+    {
+        EmitSignal(nameof(emitDeathSignal), enemy);
+        this.isDead = true;
     }
 
 }

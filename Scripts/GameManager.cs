@@ -20,25 +20,29 @@ public class GameManager : Node
     Minion rogue;
     Minion monk;
 
+    Portal portal;
+
+    Control mouseTrackedNode;
 
 
-    // Declare member variables here. Examples:
-    // private int a = 2;
-    // private string b = "text";
 
-    // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
         Godot.Collections.Array enemyArr = GetNode("/root/Control/Field/EnemyRow").GetChildren();
+
+
         foreach (var enemy in enemyArr)
         {
             if (enemy is Enemy && enemy is Control)
             {
-                enemyList.Add((Enemy) enemy);
-                Control enemyControl = (Control) enemy;
+                Enemy e = (Enemy)enemy;
+                e.Connect("emitDeathSignal", this, nameof(enemyDeathSignalRecieved));
+
+                enemyList.Add(e);
+                Control enemyControl = (Control)enemy;
                 enemyControl.Connect("gui_input", this, nameof(eventRecieved));
                 enemyControl.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array() { enemyControl });
-                enemyControl.Connect("mouse_exited", this, nameof(mouseExited), new Godot.Collections.Array() { enemyControl });
+
             }
         }
 
@@ -47,10 +51,24 @@ public class GameManager : Node
         {
             if (minion is Minion)
             {
-                Minion m = (Minion) minion;
+                Minion m = (Minion)minion;
                 minionList.Add(m);
                 m.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
                 warrior = m;
+            }
+        }
+
+
+        Godot.Collections.Array portalRowArr = GetNode("/root/Control/Field/PortalRow").GetChildren();
+        foreach (var portalControl in portalRowArr)
+        {
+            if (portalControl is Portal)
+            {
+                Portal p = (Portal)portalControl;
+                p.Connect("emitRespawnSignal", this, nameof(respawnPortalSignalRecieved));
+                p.Connect("emitPortalDeathSignal", this, nameof(portalDeathSignalRecieved));
+
+                portal = p;
             }
         }
 
@@ -109,7 +127,12 @@ public class GameManager : Node
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_1);
+                if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+                {
+                    selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
             }
+
 
         }
         else if (Input.IsActionJustPressed("Ability_2"))
@@ -118,6 +141,10 @@ public class GameManager : Node
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_2);
+                if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+                {
+                    selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
             }
         }
         else if (Input.IsActionJustPressed("Single_Target"))
@@ -130,6 +157,10 @@ public class GameManager : Node
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.AUTO);
+                if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+                {
+                    selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
             }
         }
         else if (Input.IsActionJustPressed("Group_Target"))
@@ -162,19 +193,51 @@ public class GameManager : Node
     public void mouseEntered(Node node)
     {
         GD.Print("Mouse Entered " + node.Name);
+        if (node is Control)
+        {
+            GD.Print("Tracking node: " + node.Name);
+            mouseTrackedNode = (Control)node;
+        }
 
     }
 
-    public void mouseExited(Node node)
+    public void enemyDeathSignalRecieved(Enemy enemy)
     {
-        GD.Print("Mouse Exited" + node.Name);
+        GD.Print("Enemy Death Signal Recieved for " + enemy.Name);
+        minionList.ForEach(m =>
+        {
+            if(m.target == enemy)
+            {
+                m.target = automaticTarget(); 
+            }
+        });
+        enemy.QueueFree();
+
     }
+
+    public void portalDeathSignalRecieved()
+    {
+        GD.Print("Portal Death Signal Recieved");
+        //pause game
+        //display upgrades
+        //allow selection
+    }
+
+    public void respawnPortalSignalRecieved()
+    {
+        GD.Print("Portal Signal Recieved");
+        //spawn new enemy
+        //if all slots are full give a 1/5th HP heal
+    }
+
 
     public void attackFromMinionRecieved(NextAction action, Minion minion)
     {
         if (minion.target == null)
         {
+
             minion.target = automaticTarget();
+
         }
 
         GD.Print("Attack received from " + minion.Name + " with action " + action);
@@ -194,22 +257,34 @@ public class GameManager : Node
     }
 
 
+    public void manualTarget()
+    {
+
+    }
 
     //misc
     public Enemy automaticTarget()
     {
         //target lowest HP
-        Enemy target = enemyList.OrderBy(x => x.currentHp).FirstOrDefault();
+        Enemy target = enemyList
+                        .Where(x => x.currentHp > 0)
+                        .OrderBy(x => x.currentHp)
+                        .FirstOrDefault();
         if (target != null)
         {
             GD.Print("Automatic Target chosen: " + target.Name);
             return target;
-
+        }
+        else if(portal != null && !portal.isDead && portal.currentHp > 0)
+        {
+            GD.Print("No enemies found, targeting portal");
+            return portal;
         }
         else
         {
-            GD.Print("No enemies found");
-        }
+        GD.Print("No enemies found");
         return null;
+        }
+        
     }
 }
