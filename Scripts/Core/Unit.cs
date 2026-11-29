@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public class Unit: Node
+public class Unit: Control
 {
 //hp
 //damage per second
@@ -12,6 +12,9 @@ public class Unit: Node
     public double def {get; set;}
     public float damagePerAttack {get; set;}
     public float attackSpeed {get; set;}
+    public Timer attackTimer{get;set;}
+    protected ProgressBar attackIntervalBar;
+    protected ProgressBar healthBar;
 
     // Godot needs a parameterless constructor to instance Node scripts
     public Unit()
@@ -32,5 +35,15 @@ public class Unit: Node
         float defenseFloat = (float)Math.Round(def);
         float damageTaken = damage * 100 / (100 + defenseFloat);
         currentHp -= damageTaken;
+        GD.Print(damageTaken + " damage done to " + this.Name);
+    }
+
+        public void timerConfig(Timer timer, Unit unit)
+    {
+         attackTimer.WaitTime = unit.attackSpeed;
+         attackTimer.OneShot = false;
+         attackTimer.PauseMode = PauseModeEnum.Inherit;
+         attackTimer.Autostart = true;
+         
     }
 }

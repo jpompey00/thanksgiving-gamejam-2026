@@ -8,6 +8,7 @@
 [node name="Control" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Game Manager" type="Node" parent="."]
 script = ExtResource( 1 )
@@ -19,10 +20,12 @@ margin_left = 20.0
 margin_top = 20.0
 margin_right = -20.0
 margin_bottom = -20.0
+mouse_filter = 2
 
 [node name="PortalRow" type="HBoxContainer" parent="Field"]
 margin_right = 984.0
 margin_bottom = 108.0
+mouse_filter = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
@@ -50,6 +53,7 @@ size_flags_vertical = 3
 margin_top = 112.0
 margin_right = 984.0
 margin_bottom = 221.0
+mouse_filter = 2
 size_flags_vertical = 3
 
 [node name="Control" type="Control" parent="Field/EnemyRow"]
@@ -57,12 +61,12 @@ margin_right = 243.0
 margin_bottom = 109.0
 size_flags_horizontal = 3
 
-[node name="EnemyTest1" type="ColorRect" parent="Field/EnemyRow"]
+[node name="EnemyTest1" type="Control" parent="Field/EnemyRow"]
 margin_left = 247.0
 margin_right = 490.0
 margin_bottom = 109.0
 size_flags_horizontal = 3
-color = Color( 0.741176, 0, 0, 1 )
+size_flags_vertical = 3
 script = ExtResource( 3 )
 
 [node name="Hit Timer" type="ProgressBar" parent="Field/EnemyRow/EnemyTest1"]
@@ -76,6 +80,11 @@ margin_left = -37.0
 margin_top = -37.0
 margin_right = 287.0
 margin_bottom = -23.0
+
+[node name="ColorRect" type="ColorRect" parent="Field/EnemyRow/EnemyTest1"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 1
 
 [node name="Control2" type="Control" parent="Field/EnemyRow"]
 margin_left = 494.0
@@ -126,6 +135,7 @@ margin_left = -1.0
 margin_top = -41.0
 margin_right = 323.0
 margin_bottom = -27.0
+percent_visible = false
 
 [node name="Control2" type="Control" parent="Field/MinionRow"]
 margin_left = 658.0

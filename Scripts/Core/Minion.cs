@@ -26,9 +26,7 @@ public class Minion : Unit, IMinion, IFriendly
 
     public bool isPlayer {get;}
 
-    public Timer attackTimer{get;set;}
-    protected ProgressBar attackIntervalBar;
-    protected ProgressBar healthBar;
+
     public Minion()
     {
     }
