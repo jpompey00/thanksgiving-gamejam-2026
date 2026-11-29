@@ -5,9 +5,12 @@ using System.Linq;
 
 
 public class GameManager : Node
-{   
+{
     Minion selectedMinion = null;
     List<Enemy> enemyList = new List<Enemy>();
+    List<Minion> minionList = new List<Minion>();
+    HBoxContainer enemyContainer;
+    HBoxContainer minionContainer;
 
     Control enemy1;
     Control enemy2;
@@ -16,7 +19,7 @@ public class GameManager : Node
     Minion warrior;
     Minion rogue;
     Minion monk;
-    
+
 
 
     // Declare member variables here. Examples:
@@ -26,23 +29,31 @@ public class GameManager : Node
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
-        enemy1 = GetNode<Control>("/root/Control/Field/EnemyRow/EnemyTest1");
-        enemyList.Add((Enemy)enemy1);
-        warrior = GetNode<Minion>("/root/Control/Field/MinionRow/WarriorTest1");
-        // GD.Print(enemy1 is Control);
-        if(enemy1 != null && enemy1 is Control)
+        Godot.Collections.Array enemyArr = GetNode("/root/Control/Field/EnemyRow").GetChildren();
+        foreach (var enemy in enemyArr)
         {
-            // GD.Print("Is  acontrol");
-            enemy1.Connect("gui_input", this, nameof(eventRecieved));
-            enemy1.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array(){enemy1});
-            enemy1.Connect("mouse_exited", this, nameof(mouseExited), new Godot.Collections.Array(){enemy1});
-        }
-        if(warrior != null && warrior is Minion)
-        {
-            warrior.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
+            if (enemy is Enemy && enemy is Control)
+            {
+                enemyList.Add((Enemy) enemy);
+                Control enemyControl = (Control) enemy;
+                enemyControl.Connect("gui_input", this, nameof(eventRecieved));
+                enemyControl.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array() { enemyControl });
+                enemyControl.Connect("mouse_exited", this, nameof(mouseExited), new Godot.Collections.Array() { enemyControl });
+            }
         }
 
-        //start on warrior
+        Godot.Collections.Array MinionArr = GetNode("/root/Control/Field/MinionRow").GetChildren();
+        foreach (var minion in MinionArr)
+        {
+            if (minion is Minion)
+            {
+                Minion m = (Minion) minion;
+                minionList.Add(m);
+                m.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
+                warrior = m;
+            }
+        }
+
         selectedMinion = warrior;
     }
 
@@ -55,7 +66,7 @@ public class GameManager : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        
+
     }
 
 
@@ -64,21 +75,21 @@ public class GameManager : Node
     {
         if (Input.IsActionJustPressed("Select_Warrior"))
         {
-             /*
-            Should decide what unit you're controlling
-            Should revive the unit if it dies and put rez on cooldown
-            I - none, O- none, flip flag
-            */
-            if(warrior != null && warrior is Minion)
+            /*
+           Should decide what unit you're controlling
+           Should revive the unit if it dies and put rez on cooldown
+           I - none, O- none, flip flag
+           */
+            if (warrior != null && warrior is Minion)
             {
                 selectedMinion = (Minion)warrior;
-                GD.Print("Warrior Selected = " + warrior.Name);     
+                GD.Print("Warrior Selected = " + warrior.Name);
             }
             else
             {
                 GD.Print("Issue selecting Warrior");
             }
- 
+
         }
         else if (Input.IsActionJustPressed("Select_Rouge"))
         {
@@ -95,16 +106,16 @@ public class GameManager : Node
             it should queue up A1
             */
             GD.Print("Ability 1 Pressed");
-            if(selectedMinion != null)
+            if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_1);
             }
-            
+
         }
         else if (Input.IsActionJustPressed("Ability_2"))
         {
             GD.Print("Ability 2 Pressed");
-            if(selectedMinion != null)
+            if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_2);
             }
@@ -116,7 +127,7 @@ public class GameManager : Node
             direct aggro toward that one
             */
             GD.Print("Single Target Pressed");
-            if(selectedMinion != null)
+            if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.AUTO);
             }
@@ -136,7 +147,7 @@ public class GameManager : Node
             Should not be functional during upgrade time
             */
             GD.Print("Pause Pressed");
-        } 
+        }
     }
 
 
@@ -161,18 +172,18 @@ public class GameManager : Node
 
     public void attackFromMinionRecieved(NextAction action, Minion minion)
     {
-        if(minion.target == null)
+        if (minion.target == null)
         {
             minion.target = automaticTarget();
         }
 
         GD.Print("Attack received from " + minion.Name + " with action " + action);
-        if(action == NextAction.ABILITY_1)
+        if (action == NextAction.ABILITY_1)
         {
-            
+
             minion.ability1(minion.target, minion);
         }
-        else if(action == NextAction.ABILITY_2)
+        else if (action == NextAction.ABILITY_2)
         {
             minion.ability2(minion.target, minion);
         }
@@ -186,14 +197,14 @@ public class GameManager : Node
 
     //misc
     public Enemy automaticTarget()
-    {   
+    {
         //target lowest HP
         Enemy target = enemyList.OrderBy(x => x.currentHp).FirstOrDefault();
-        if(target != null)
+        if (target != null)
         {
             GD.Print("Automatic Target chosen: " + target.Name);
             return target;
-            
+
         }
         else
         {
