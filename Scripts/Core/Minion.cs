@@ -17,7 +17,7 @@ public class Minion : Unit, IMinion, IFriendly
     public Action<Enemy, Minion> ability2 { get; set; }
     public List<Modifier> modifiers { get; set; }
 
-    public float threat { get; }
+    public float threat { get; set;}
 
     public float threatDecayRate { get; }
 
@@ -111,5 +111,18 @@ public class Minion : Unit, IMinion, IFriendly
         timer.PauseMode = PauseModeEnum.Inherit;
         timer.Autostart = true;
 
+    }
+
+
+    public void raiseThreat(float amt)
+    {
+        if(threat + amt > 100)
+        {
+            threat = 100;
+        }
+        else
+        {
+            threat += amt;
+        }
     }
 }

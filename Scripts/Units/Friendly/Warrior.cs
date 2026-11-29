@@ -33,14 +33,13 @@ public class Warrior : Minion
     //If its the killing blow, it will heal back the cost
     static Action<Enemy, Minion> damageAbility = (enemy, minion) =>
     {
-        //do the damage
         //if unit currenthp > 0 do self damage
         //if unit currenthp <=0 heal self
-        if(enemy != null && minion != null && minion is Warrior)
+        if (enemy != null && minion != null && minion is Warrior)
         {
             Warrior w = (Warrior)minion;
-            double damage = 0;
-            if(enemy.currentHp - damage > 0)
+            double damage = w.damagePerAttack * 3.0 * (100 + enemy.def) / (100 + enemy.def * 0.5);
+            if (enemy.currentHp - enemy.calculateDamageNoEffect(damage) > 0)
             {
                 w.selfDamage();
             }
@@ -48,13 +47,15 @@ public class Warrior : Minion
             {
                 w.selfHeal();
             }
-            
+            enemy.calculateDamage(damage);
+            minion.raiseThreat(40);
         }
     };
     static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
     {
         //start a pause timer on the game manager, which pauses the enemy's attack
-        
+        enemy.isStunned = true;
+
     };
 
     public override void _Ready()
@@ -95,7 +96,8 @@ public class Warrior : Minion
 
     public void selfHeal()
     {
-        
+        currentHp += 10;
+        GD.Print("Self Heal inflicted by Ability");
     }
 
 }

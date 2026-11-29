@@ -1,18 +1,19 @@
 using Godot;
 using System;
+using System.Runtime.Remoting.Messaging;
 
-public class Unit: Control
+public class Unit : Control
 {
-//hp
-//damage per second
-//attack speed
+    //hp
+    //damage per second
+    //attack speed
 
-    public double currentHp {get; set;}
-    public double hp {get; set;}
-    public double def {get; set;}
-    public float damagePerAttack {get; set;}
-    public float attackSpeed {get; set;}
-    public Timer attackTimer{get;set;}
+    public double currentHp { get; set; }
+    public double hp { get; set; }
+    public double def { get; set; }
+    public float damagePerAttack { get; set; }
+    public float attackSpeed { get; set; }
+    public Timer attackTimer { get; set; }
     protected ProgressBar attackIntervalBar;
     protected ProgressBar healthBar;
 
@@ -30,20 +31,27 @@ public class Unit: Control
         this.attackSpeed = attackSpeed;
     }
 
-    public void calculateDamage(float damage)
+    public void calculateDamage(double damage)
     {
-        float defenseFloat = (float)Math.Round(def);
-        float damageTaken = damage * 100 / (100 + defenseFloat);
+        double defenseFloat = Math.Round(def);
+        double damageTaken = damage * 100 / (100 + defenseFloat);
         currentHp -= damageTaken;
         GD.Print(damageTaken + " damage done to " + this.Name);
     }
 
-        public void timerConfig(Timer timer, Unit unit)
+    public double calculateDamageNoEffect(double damage)
     {
-         attackTimer.WaitTime = unit.attackSpeed;
-         attackTimer.OneShot = false;
-         attackTimer.PauseMode = PauseModeEnum.Inherit;
-         attackTimer.Autostart = true;
-         
+        float defenseFloat = (float)Math.Round(def);
+        return damage * 100 / (100 + defenseFloat);
+
+    }
+
+    public void timerConfig(Timer timer, Unit unit)
+    {
+        attackTimer.WaitTime = unit.attackSpeed;
+        attackTimer.OneShot = false;
+        attackTimer.PauseMode = PauseModeEnum.Inherit;
+        attackTimer.Autostart = true;
+
     }
 }
