@@ -13,7 +13,9 @@ public class Enemy : Unit
     protected float threat;
     protected Timer stunTimer;
     public bool isStunned;
-
+    
+    [Signal]
+    public delegate void emitDeathSignal(Enemy enemy);
 
     public Enemy()
     {
@@ -83,6 +85,12 @@ public class Enemy : Unit
         isStunned = false;
         attackTimer.Start();
 
+    }
+
+    public void sendDeathSignal(Enemy enemy)
+    {
+        EmitSignal(nameof(emitDeathSignal), enemy);
+        this.isDead = true;
     }
 
 }

@@ -50,6 +50,11 @@ public class NormalEnemy : Enemy
         {
             healthBar.Value = 0;
         }
+
+        if(healthBar.Value == 0 && !isDead)
+        {
+            sendDeathSignal(this);
+        }
     }
 
     public void timerSetup()

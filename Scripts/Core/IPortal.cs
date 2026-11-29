@@ -1,7 +1,8 @@
 using Godot;
 using System;
 
-public class IPortal
+public interface IPortal
 {
-    float respawnTimer {get;}
+    float respawnTime {get;}
+    Timer respawnTimer {get;set;}
 }
