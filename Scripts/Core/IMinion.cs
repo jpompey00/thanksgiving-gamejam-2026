@@ -5,13 +5,13 @@ using System.Collections.Generic;
 public interface IMinion
 {
     float HpRegen {get;}
-    float skill1Cooldown {get;}
-    float skill2Cooldown {get;}
+    Timer ability1CooldownTimer {get;}
+    Timer ability2CooldownTimer {get;}
      
-    //skill 1 effect - function(Unit)
-    Action<Unit> skill1 {get; set;}
-    //skill 2 effect - function(Unit)
-    Action<Unit> skill2 {get; set;}
+    //ability 1 effect - function(Unit)
+    Action<Enemy, Minion> ability1 {get; set;}
+    //ability 2 effect - function(Unit)
+    Action<Enemy, Minion> ability2 {get; set;}
 
     //modifiers
     List<Modifier> modifiers{get; set;}

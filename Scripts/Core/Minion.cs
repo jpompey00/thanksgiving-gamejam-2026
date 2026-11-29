@@ -1,30 +1,36 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.Remoting.Messaging;
 
-public class Minion : Unit, IMinion, IFriendly 
+public class Minion : Unit, IMinion, IFriendly
 {
-    
-    public float HpRegen {get;}
 
-    public float skill1Cooldown {get;}
+    public float HpRegen { get; }
 
-    public float skill2Cooldown {get;}
+    public Timer ability1CooldownTimer { get; }
+    public bool isAbility1OnCooldown { get; set; }
+    public Timer ability2CooldownTimer { get; }
+    public bool isAbility2OnCooldown { get; set; }
+    public Action<Enemy, Minion> ability1 { get; set; }
+    public Action<Enemy, Minion> ability2 { get; set; }
+    public List<Modifier> modifiers { get; set; }
 
-    public Action<Unit> skill1 {get; set;}
-    public Action<Unit> skill2 {get; set;}
-    public List<Modifier> modifiers {get; set;}
+    public float threat { get; }
 
-    public float threat {get;}
+    public float threatDecayRate { get; }
 
-    public float threatDecayRate {get;}
+    public int position { get; }
 
-    public int position {get;}
+    public bool isAlive { get; }
 
-    public bool isAlive {get;}
+    public bool isPlayer { get; }
 
-    public bool isPlayer {get;}
+    public NextAction nextAction { get; set; }
+
+    [Signal]
+    public delegate void emitAttackSignal(NextAction action, Minion minion);
 
 
     public Minion()
@@ -32,16 +38,22 @@ public class Minion : Unit, IMinion, IFriendly
     }
 
     public Minion(double hp, float damagePerAttack, float attackSpeed, double def,
-        float hpRegen, float skill1Cooldown, float skill2Cooldown,
-        Action<Unit> skill1, Action<Unit> skill2, List<Modifier> modifiers,
+        float hpRegen, float ability1Cooldown, float ability2Cooldown,
+        Action<Enemy, Minion> ability1, Action<Enemy, Minion> ability2, List<Modifier> modifiers,
         float threatDecayRate, int position, bool isPlayer)
         : base(hp, def, damagePerAttack, attackSpeed)
     {
         this.HpRegen = hpRegen;
-        this.skill1Cooldown = skill1Cooldown;
-        this.skill2Cooldown = skill2Cooldown;
-        this.skill1 = skill1;
-        this.skill2 = skill2;
+
+        this.ability1CooldownTimer = new Timer();
+        abilityTimerConfig(ability1CooldownTimer, ability1Cooldown);
+        this.ability2CooldownTimer = new Timer();
+        abilityTimerConfig(ability2CooldownTimer, ability1Cooldown);
+        this.isAbility1OnCooldown = false;
+        this.isAbility2OnCooldown = false;
+
+        this.ability1 = ability1;
+        this.ability2 = ability2;
         this.modifiers = modifiers;
         this.threat = 0;
         this.threatDecayRate = threatDecayRate;
@@ -51,8 +63,53 @@ public class Minion : Unit, IMinion, IFriendly
     }
 
     //needs a signal because enemy can change.
+    //emit a signal based on what was chosen, game manager will recieve 
+    //and route accordingly or call the Ability action
+    //needs to put ability on cooldown
     public void sendAttack()
     {
-        GD.Print("Attack Signal Sent");
+        EmitSignal(nameof(emitAttackSignal), nextAction, this);
+    }
+
+    public void setAction(NextAction action)
+    {
+        switch (action)
+        {
+            case NextAction.AUTO:
+                //send attack
+                GD.Print("Queued up Auto Attack");
+                nextAction = action;
+                break;
+            case NextAction.ABILITY_1:
+                //send attack
+                if (isAbility1OnCooldown)
+                {
+                    GD.Print("Ability 1 is on cooldown");
+                    break;
+                }
+                GD.Print("Queued up Ability 1");
+                nextAction = action;
+                break;
+            case NextAction.ABILITY_2:
+                if (isAbility2OnCooldown)
+                {
+                    GD.Print("Ability 2 is on cooldown");
+                    break;
+                }
+                GD.Print("Queued up Ability 2");
+                nextAction = action;
+                break;
+        }
+
+    }
+
+
+    public void abilityTimerConfig(Timer timer, float cooldown)
+    {
+        timer.WaitTime = cooldown;
+        timer.OneShot = false;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = true;
+
     }
 }

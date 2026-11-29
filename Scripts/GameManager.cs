@@ -4,8 +4,9 @@ using System;
 
 public class GameManager : Node
 {   
+    Minion selectedMinion = null;
 
-    Node enemy1;
+    Control enemy1;
     Control warrior;
 
     // Declare member variables here. Examples:
@@ -15,7 +16,8 @@ public class GameManager : Node
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
-        enemy1 = GetNode<Node>("/root/Control/Field/EnemyRow/EnemyTest1");
+        enemy1 = GetNode<Control>("/root/Control/Field/EnemyRow/EnemyTest1");
+        warrior = GetNode<Control>("/root/Control/Field/MinionRow/WarriorTest1");
         // GD.Print(enemy1 is Control);
         if(enemy1 != null && enemy1 is Control)
         {
@@ -23,6 +25,10 @@ public class GameManager : Node
             enemy1.Connect("gui_input", this, nameof(eventRecieved));
             enemy1.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array(){enemy1});
             enemy1.Connect("mouse_exited", this, nameof(mouseExited), new Godot.Collections.Array(){enemy1});
+        }
+        if(warrior != null && warrior is Minion)
+        {
+            warrior.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
         }
     }
 
@@ -41,7 +47,21 @@ public class GameManager : Node
     {
         if (Input.IsActionJustPressed("Select_Warrior"))
         {
-            GD.Print("Warrior Selected"); 
+             /*
+            Should decide what unit you're controlling
+            Should revive the unit if it dies and put rez on cooldown
+            I - none, O- none, flip flag
+            */
+            if(warrior != null && warrior is Minion)
+            {
+                selectedMinion = (Minion)warrior;
+                GD.Print("Warrior Selected = " + warrior.Name);     
+            }
+            else
+            {
+                GD.Print("Issue selecting Warrior");
+            }
+ 
         }
         else if (Input.IsActionJustPressed("Select_Rouge"))
         {
@@ -53,22 +73,51 @@ public class GameManager : Node
         }
         else if (Input.IsActionJustPressed("Ability_1"))
         {
+            /*
+            Based on the selected unit, and the hovered enemy
+            it should queue up A1
+            */
             GD.Print("Ability 1 Pressed");
+            if(selectedMinion != null)
+            {
+                selectedMinion.setAction(NextAction.ABILITY_1);
+            }
+            
         }
         else if (Input.IsActionJustPressed("Ability_2"))
         {
             GD.Print("Ability 2 Pressed");
+            if(selectedMinion != null)
+            {
+                selectedMinion.setAction(NextAction.ABILITY_2);
+            }
         }
         else if (Input.IsActionJustPressed("Single_Target"))
         {
+            /*
+            Based on the selected enemy, and selected unit, it should
+            direct aggro toward that one
+            */
             GD.Print("Single Target Pressed");
+            if(selectedMinion != null)
+            {
+                selectedMinion.setAction(NextAction.AUTO);
+            }
         }
         else if (Input.IsActionJustPressed("Group_Target"))
         {
+            /*
+            Based on the selected enemy, it should
+            direct all aggro toward that one
+            */
             GD.Print("Group Target Pressed");
         }
         else if (Input.IsActionJustPressed("Pause"))
         {
+            /*
+            Should pause the game and all timers
+            Should not be functional during upgrade time
+            */
             GD.Print("Pause Pressed");
         } 
     }
@@ -91,5 +140,10 @@ public class GameManager : Node
     {
         GD.Print("Mouse Exited" + node.Name);
     }
-    
+
+    public void attackFromMinionRecieved(NextAction action, Minion minion)
+    {
+        GD.Print("Attack received from " + minion.Name + " with action " + action);
+    }
+
 }

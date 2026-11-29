@@ -10,8 +10,8 @@ public class Warrior : Minion
     private const float ATTACK_SPEED = 3f;
     private const double DEF = 20;
     private const float HP_REGEN = 0f;
-    private const float SKILL1_COOLDOWN = 5f;
-    private const float SKILL2_COOLDOWN = 10f;
+    private const float ABILITY1_COOLDOWN = 5f;
+    private const float ABILITY2_COOLDOWN = 10f;
     private const float THREAT_DECAY_RATE = 1f;
     private const int POSITION = 0;
     private const bool IS_PLAYER = false;
@@ -19,8 +19,8 @@ public class Warrior : Minion
 
     public Warrior()
     : base(HP, DAMAGE_PER_ATTACK,
-    ATTACK_SPEED, DEF, HP_REGEN, SKILL1_COOLDOWN,
-    SKILL2_COOLDOWN, aoeDamageSkill, stunSkill, new List<Modifier>(),
+    ATTACK_SPEED, DEF, HP_REGEN, ABILITY1_COOLDOWN,
+    ABILITY2_COOLDOWN, damageAbility, stunAbility, new List<Modifier>(),
     THREAT_DECAY_RATE, POSITION, IS_PLAYER)
     {
 
@@ -29,8 +29,33 @@ public class Warrior : Minion
     //check how modifiers can be done here, the player units won't be remade like enemies
 
     //to be implemented
-    static Action<Unit> aoeDamageSkill = unit => { };
-    static Action<Unit> stunSkill = unit => { };
+    //does big damage, ignoring a portion of defense. Does big damage at the cost of health.
+    //If its the killing blow, it will heal back the cost
+    static Action<Enemy, Minion> damageAbility = (enemy, minion) =>
+    {
+        //do the damage
+        //if unit currenthp > 0 do self damage
+        //if unit currenthp <=0 heal self
+        if(enemy != null && minion != null && minion is Warrior)
+        {
+            Warrior w = (Warrior)minion;
+            double damage = 0;
+            if(enemy.currentHp - damage > 0)
+            {
+                w.selfDamage();
+            }
+            else
+            {
+                w.selfHeal();
+            }
+            
+        }
+    };
+    static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
+    {
+        //start a pause timer on the game manager, which pauses the enemy's attack
+        
+    };
 
     public override void _Ready()
     {
@@ -62,6 +87,15 @@ public class Warrior : Minion
         attackTimer.Connect("timeout", this, nameof(sendAttack));
     }
 
+    public void selfDamage()
+    {
+        currentHp -= 10;
+        GD.Print("Self Damage inflicted by Ability");
+    }
 
+    public void selfHeal()
+    {
+        
+    }
 
 }
