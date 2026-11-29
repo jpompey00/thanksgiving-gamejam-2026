@@ -34,6 +34,9 @@ public class NormalEnemy : Enemy
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
         healthBar.MaxValue = hp;
         AddChild(attackTimer);
+        this.dotTimer = new Timer();
+        this.dotTimerConfig(dotTimer);
+        AddChild(dotTimer);
     }
 
     public override void _Process(float delta)
@@ -50,6 +53,7 @@ public class NormalEnemy : Enemy
         {
             healthBar.Value = 0;
         }
+        //GD.Print(dotTimer.TimeLeft);
     }
 
     public void timerSetup()

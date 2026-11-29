@@ -6,7 +6,7 @@ using System.Security.Permissions;
 public class Rouge : Minion
 {
     private const double HP = 150;
-    private const float DAMAGE_PER_ATTACK = 10f;
+    private const float DAMAGE_PER_ATTACK = 0f;
     private const float ATTACK_SPEED = 3f;
     private const double DEF = 20;
     private const float HP_REGEN = 0f;
@@ -39,7 +39,7 @@ public class Rouge : Minion
             //Dot ability, tag enemy, use variable to add dot counter and strenghth from this class, to enemy.cs 
             enemy.damageOverTime(r.dotCount,r.dotDamage);
             //enemy.calculateDamage(damage);
-            
+            //GD.Print("Rouge Damage fired");
         }
     };
     static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
@@ -51,8 +51,8 @@ public class Rouge : Minion
 
     public override void _Ready()
     {
-        attackIntervalBar = GetNode<ProgressBar>("/root/Control/Field/MinionRow/RougeTest1/Hit Timer");
-        healthBar = GetNode<ProgressBar>("/root/Control/Field/MinionRow/RougeTest1/Hp Bar");
+        attackIntervalBar = GetNode<ProgressBar>("Hit Timer");
+        healthBar = GetNode<ProgressBar>("Hp Bar");
         timerSetup();
 
         attackIntervalBar.MaxValue = attackTimer.WaitTime;

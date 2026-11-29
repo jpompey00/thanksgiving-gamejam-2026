@@ -18,7 +18,7 @@ public class Enemy : Unit
     public Timer dotTimer;
     private double dotCounter;
     private double dotStregnth;
-    private double dotMaxStack;
+    private double dotMaxStack = 30;
 
     public Enemy()
     {
@@ -33,12 +33,16 @@ public class Enemy : Unit
         this.targetPriority = new List<IFriendly>();
         this.targetIndex = targetIndex;
         this.threat = 0;
-        this.dotTimer = new Timer();
+        
         this.dotCounter = 0;
         this.dotStregnth = 0;
-        AddChild(dotTimer);
+        
     }
 
+    public override void _Ready()
+    {
+        
+    }
     //doesn't need a signal since the player units will be in the scene always.
     protected void attackUnit(List<Unit> Units)
     {   //target index should already be sorted here
@@ -94,14 +98,14 @@ public class Enemy : Unit
 
     }
 
-    public void dotTimerConfig(Timer timer, Unit unit)
+    public void dotTimerConfig(Timer timer)
     {
-        
-        dotTimer.WaitTime = 4f;
-        dotTimer.OneShot = false;
-        dotTimer.PauseMode = PauseModeEnum.Inherit;
-        dotTimer.Autostart = false;
-        dotTimer.Connect("timeout",this,nameof(dotTimerTimeout));
+        GD.Print(timer.Name);
+        timer.WaitTime = 4f;
+        timer.OneShot = false;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = false;
+        timer.Connect("timeout",this,nameof(dotTimerTimeout));
 
     }
     public void damageOverTime(double count, double strength)
@@ -118,6 +122,7 @@ public class Enemy : Unit
     public void dotTimerTimeout()
     {
         currentHp = currentHp - dotStregnth;
+        GD.Print(dotStregnth + " As DOT Damage");
         dotCounter--;
         if(dotCounter <= 0)
         {
