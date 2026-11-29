@@ -27,8 +27,8 @@ public class NormalEnemy : Enemy
                 targetPriority.Add((IFriendly) child);
             }
         }
-        attackIntervalBar = GetNode<ProgressBar>("/root/Control/Field/EnemyRow/EnemyTest1/Hit Timer");
-        healthBar = GetNode<ProgressBar>("/root/Control/Field/EnemyRow/EnemyTest1/Hp Bar");
+        attackIntervalBar = GetNode<ProgressBar>("Hit Timer");
+        healthBar = GetNode<ProgressBar>("Hp Bar");
         timerSetup();
 
         attackIntervalBar.MaxValue = attackTimer.WaitTime;

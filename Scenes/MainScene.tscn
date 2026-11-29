@@ -86,11 +86,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 1
 
-[node name="Control2" type="Control" parent="Field/EnemyRow"]
+[node name="EnemyTest2" type="Control" parent="Field/EnemyRow"]
 margin_left = 494.0
 margin_right = 737.0
 margin_bottom = 109.0
 size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource( 3 )
+
+[node name="Hit Timer" type="ProgressBar" parent="Field/EnemyRow/EnemyTest2"]
+margin_left = -36.0
+margin_top = -21.0
+margin_right = 288.0
+margin_bottom = -7.0
+
+[node name="Hp Bar" type="ProgressBar" parent="Field/EnemyRow/EnemyTest2"]
+margin_left = -37.0
+margin_top = -37.0
+margin_right = 287.0
+margin_bottom = -23.0
+
+[node name="ColorRect" type="ColorRect" parent="Field/EnemyRow/EnemyTest2"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 1
 
 [node name="Control3" type="Control" parent="Field/EnemyRow"]
 margin_left = 741.0
