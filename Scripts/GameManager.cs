@@ -20,6 +20,8 @@ public class GameManager : Node
     Minion rogue;
     Minion monk;
 
+    Control mouseTrackedNode;
+
 
 
     // Declare member variables here. Examples:
@@ -34,11 +36,11 @@ public class GameManager : Node
         {
             if (enemy is Enemy && enemy is Control)
             {
-                enemyList.Add((Enemy) enemy);
-                Control enemyControl = (Control) enemy;
+                enemyList.Add((Enemy)enemy);
+                Control enemyControl = (Control)enemy;
                 enemyControl.Connect("gui_input", this, nameof(eventRecieved));
                 enemyControl.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array() { enemyControl });
-                enemyControl.Connect("mouse_exited", this, nameof(mouseExited), new Godot.Collections.Array() { enemyControl });
+                // enemyControl.Connect("mouse_exited", this, nameof(mouseExited), new Godot.Collections.Array() { enemyControl });
             }
         }
 
@@ -47,7 +49,7 @@ public class GameManager : Node
         {
             if (minion is Minion)
             {
-                Minion m = (Minion) minion;
+                Minion m = (Minion)minion;
                 minionList.Add(m);
                 m.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
                 warrior = m;
@@ -109,7 +111,12 @@ public class GameManager : Node
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_1);
+                if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+                {
+                    selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
             }
+
 
         }
         else if (Input.IsActionJustPressed("Ability_2"))
@@ -118,6 +125,10 @@ public class GameManager : Node
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_2);
+                if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+                {
+                    selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
             }
         }
         else if (Input.IsActionJustPressed("Single_Target"))
@@ -130,6 +141,10 @@ public class GameManager : Node
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.AUTO);
+                if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+                {
+                    selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
             }
         }
         else if (Input.IsActionJustPressed("Group_Target"))
@@ -162,19 +177,37 @@ public class GameManager : Node
     public void mouseEntered(Node node)
     {
         GD.Print("Mouse Entered " + node.Name);
+        if (node is Control)
+        {
+            GD.Print("Tracking node: " + node.Name);
+            mouseTrackedNode = (Control)node;
+        }
 
     }
 
-    public void mouseExited(Node node)
-    {
-        GD.Print("Mouse Exited" + node.Name);
-    }
+    // public void mouseExited(Node node)
+    // {
+    //     GD.Print("Mouse Exited" + node.Name);
+    //     if(node is Control)
+    //     {
+    //         mouseTrackedNode = null;
+    //     }
+    // }
 
     public void attackFromMinionRecieved(NextAction action, Minion minion)
     {
         if (minion.target == null)
         {
-            minion.target = automaticTarget();
+            // if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+            // {
+            //     minion.target = (Enemy)mouseTrackedNode;
+            //     GD.Print("Target selected " + minion.target.Name);
+            // }
+            // else
+            // {
+                minion.target = automaticTarget();
+            // }
+
         }
 
         GD.Print("Attack received from " + minion.Name + " with action " + action);
@@ -194,6 +227,10 @@ public class GameManager : Node
     }
 
 
+    public void manualTarget()
+    {
+
+    }
 
     //misc
     public Enemy automaticTarget()
