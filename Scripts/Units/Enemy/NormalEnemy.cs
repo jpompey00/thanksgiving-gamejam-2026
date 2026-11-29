@@ -8,7 +8,7 @@ public class NormalEnemy : Enemy
     private const float DAMAGE_PER_ATTACK = 5f;
     private const float ATTACK_SPEED = 4f;
     private const float DEF = 0f;
-
+    
     public NormalEnemy()
     : base(HP, DAMAGE_PER_ATTACK, ATTACK_SPEED, DEF,
     new List<Modifier>(), new List<int>() { 1, 2, 3, 4 })
@@ -34,6 +34,9 @@ public class NormalEnemy : Enemy
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
         healthBar.MaxValue = hp;
         AddChild(attackTimer);
+        this.dotTimer = new Timer();
+        this.dotTimerConfig(dotTimer);
+        AddChild(dotTimer);
     }
 
     public override void _Process(float delta)
@@ -50,6 +53,7 @@ public class NormalEnemy : Enemy
         {
             healthBar.Value = 0;
         }
+        //GD.Print(dotTimer.TimeLeft);
 
         if(healthBar.Value == 0 && !isDead)
         {
@@ -63,6 +67,10 @@ public class NormalEnemy : Enemy
         timerConfig(attackTimer, this);
         // attackTimer.Connect("timeout", this, nameof(attackUnit));
         attackTimer.Connect("timeout", this, nameof(attackSignal));
+        dotTimer = new Timer();
+        timerConfig(dotTimer, this);
+
+        
     }
 
     public void attackSignal()

@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Data.Odbc;
 
 
 
@@ -13,6 +14,11 @@ public class Enemy : Unit
     protected float threat;
     protected Timer stunTimer;
     public bool isStunned;
+
+    public Timer dotTimer;
+    private double dotCounter;
+    private double dotStregnth;
+    private double dotMaxStack = 30;
     
     [Signal]
     public delegate void emitDeathSignal(Enemy enemy);
@@ -30,8 +36,16 @@ public class Enemy : Unit
         this.targetPriority = new List<IFriendly>();
         this.targetIndex = targetIndex;
         this.threat = 0;
+        
+        this.dotCounter = 0;
+        this.dotStregnth = 0;
+        
     }
 
+    public override void _Ready()
+    {
+        
+    }
     //doesn't need a signal since the player units will be in the scene always.
     protected void attackUnit(List<Unit> Units)
     {   //target index should already be sorted here
@@ -87,6 +101,36 @@ public class Enemy : Unit
 
     }
 
+    public void dotTimerConfig(Timer timer)
+    {
+        GD.Print(timer.Name);
+        timer.WaitTime = 4f;
+        timer.OneShot = false;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = false;
+        timer.Connect("timeout",this,nameof(dotTimerTimeout));
+
+    }
+    public void damageOverTime(double count, double strength)
+    {
+        
+        dotCounter += count;
+        if (dotCounter > dotMaxStack)
+        {
+            dotCounter = dotMaxStack;
+        }
+        dotStregnth = strength;
+        dotTimer.Start();
+    }
+    public void dotTimerTimeout()
+    {
+        currentHp = currentHp - dotStregnth;
+        GD.Print(dotStregnth + " As DOT Damage");
+        dotCounter--;
+        if(dotCounter <= 0)
+        {
+            dotTimer.Stop();
+        }
     public void sendDeathSignal(Enemy enemy)
     {
         EmitSignal(nameof(emitDeathSignal), enemy);
