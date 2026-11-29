@@ -79,6 +79,7 @@ public class Enemy : Unit
 
     public void stunTimerTimeout()
     {
+        GD.Print("Stun ended");
         isStunned = false;
         attackTimer.Start();
 

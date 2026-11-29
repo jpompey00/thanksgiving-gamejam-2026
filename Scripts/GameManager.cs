@@ -143,7 +143,21 @@ public class GameManager : Node
 
     public void attackFromMinionRecieved(NextAction action, Minion minion)
     {
+        Enemy enemy = (Enemy)enemy1;
         GD.Print("Attack received from " + minion.Name + " with action " + action);
+        if(action == NextAction.ABILITY_1)
+        {
+            
+            minion.ability1(enemy, minion);
+        }
+        else if(action == NextAction.ABILITY_2)
+        {
+            minion.ability2(enemy, minion);
+        }
+        else
+        {
+            enemy.calculateDamage(minion.damagePerAttack);
+        }
     }
 
 }

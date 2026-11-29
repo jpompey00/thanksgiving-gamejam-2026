@@ -54,8 +54,7 @@ public class Warrior : Minion
     static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
     {
         //start a pause timer on the game manager, which pauses the enemy's attack
-        enemy.isStunned = true;
-
+        enemy.stunTimerStart(4f);
     };
 
     public override void _Ready()
@@ -88,6 +87,7 @@ public class Warrior : Minion
         attackTimer.Connect("timeout", this, nameof(sendAttack));
     }
 
+    //edit numbers
     public void selfDamage()
     {
         currentHp -= 10;

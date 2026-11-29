@@ -46,6 +46,10 @@ public class NormalEnemy : Enemy
         {
             healthBar.Value = currentHp;
         }
+        else
+        {
+            healthBar.Value = 0;
+        }
     }
 
     public void timerSetup()
