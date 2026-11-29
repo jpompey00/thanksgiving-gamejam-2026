@@ -29,6 +29,8 @@ public class Minion : Unit, IMinion, IFriendly
 
     public NextAction nextAction { get; set; }
 
+    public Enemy target{get;set;}
+
     [Signal]
     public delegate void emitAttackSignal(NextAction action, Minion minion);
 
@@ -47,8 +49,12 @@ public class Minion : Unit, IMinion, IFriendly
 
         this.ability1CooldownTimer = new Timer();
         abilityTimerConfig(ability1CooldownTimer, ability1Cooldown);
+        ability1CooldownTimer.Connect("timeout", this, nameof(ability1TimerTimeout));
         this.ability2CooldownTimer = new Timer();
         abilityTimerConfig(ability2CooldownTimer, ability1Cooldown);
+        ability2CooldownTimer.Connect("timeout", this, nameof(ability2TimerTimeout));
+
+
         this.isAbility1OnCooldown = false;
         this.isAbility2OnCooldown = false;
 
@@ -60,6 +66,7 @@ public class Minion : Unit, IMinion, IFriendly
         this.position = position;
         this.isAlive = true;
         this.isPlayer = isPlayer;
+        this.target = null;
     }
 
     //needs a signal because enemy can change.
@@ -110,7 +117,15 @@ public class Minion : Unit, IMinion, IFriendly
         timer.OneShot = false;
         timer.PauseMode = PauseModeEnum.Inherit;
         timer.Autostart = true;
+        AddChild(timer);
 
+    }
+
+    public void startAbilityTimer(Timer timer)
+    {
+        
+        
+        timer.Start();
     }
 
 
@@ -124,5 +139,14 @@ public class Minion : Unit, IMinion, IFriendly
         {
             threat += amt;
         }
+    }
+
+    public void ability1TimerTimeout()
+    {
+        this.isAbility1OnCooldown = false;
+    }
+    public void ability2TimerTimeout()
+    {
+        this.isAbility2OnCooldown = false;
     }
 }

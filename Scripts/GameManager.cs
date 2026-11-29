@@ -1,13 +1,23 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 
 public class GameManager : Node
 {   
     Minion selectedMinion = null;
+    List<Enemy> enemyList = new List<Enemy>();
 
     Control enemy1;
-    Control warrior;
+    Control enemy2;
+    Control enemy3;
+    Control enemy4;
+    Minion warrior;
+    Minion rogue;
+    Minion monk;
+    
+
 
     // Declare member variables here. Examples:
     // private int a = 2;
@@ -17,7 +27,8 @@ public class GameManager : Node
     public override void _Ready()
     {
         enemy1 = GetNode<Control>("/root/Control/Field/EnemyRow/EnemyTest1");
-        warrior = GetNode<Control>("/root/Control/Field/MinionRow/WarriorTest1");
+        enemyList.Add((Enemy)enemy1);
+        warrior = GetNode<Minion>("/root/Control/Field/MinionRow/WarriorTest1");
         // GD.Print(enemy1 is Control);
         if(enemy1 != null && enemy1 is Control)
         {
@@ -30,7 +41,12 @@ public class GameManager : Node
         {
             warrior.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
         }
+
+        //start on warrior
+        selectedMinion = warrior;
     }
+
+
 
     public override void _Process(float delta)
     {
@@ -41,6 +57,7 @@ public class GameManager : Node
     {
         
     }
+
 
     //input function
     public void inputManager()
@@ -125,6 +142,7 @@ public class GameManager : Node
 
 
 
+
     //signals
     public void eventRecieved(InputEvent e)
     {
@@ -143,21 +161,44 @@ public class GameManager : Node
 
     public void attackFromMinionRecieved(NextAction action, Minion minion)
     {
-        Enemy enemy = (Enemy)enemy1;
+        if(minion.target == null)
+        {
+            minion.target = automaticTarget();
+        }
+
         GD.Print("Attack received from " + minion.Name + " with action " + action);
         if(action == NextAction.ABILITY_1)
         {
             
-            minion.ability1(enemy, minion);
+            minion.ability1(minion.target, minion);
         }
         else if(action == NextAction.ABILITY_2)
         {
-            minion.ability2(enemy, minion);
+            minion.ability2(minion.target, minion);
         }
         else
         {
-            enemy.calculateDamage(minion.damagePerAttack);
+            minion.target.calculateDamage(minion.damagePerAttack);
         }
     }
 
+
+
+    //misc
+    public Enemy automaticTarget()
+    {   
+        //target lowest HP
+        Enemy target = enemyList.OrderBy(x => x.currentHp).FirstOrDefault();
+        if(target != null)
+        {
+            GD.Print("Automatic Target chosen: " + target.Name);
+            return target;
+            
+        }
+        else
+        {
+            GD.Print("No enemies found");
+        }
+        return null;
+    }
 }

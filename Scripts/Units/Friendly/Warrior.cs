@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.CodeDom;
 using System.Collections.Generic;
 using System.Security.Permissions;
 
@@ -49,12 +50,17 @@ public class Warrior : Minion
             }
             enemy.calculateDamage(damage);
             minion.raiseThreat(40);
+            minion.isAbility1OnCooldown = true;
+            minion.startAbilityTimer(minion.ability1CooldownTimer);
         }
     };
     static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
     {
         //start a pause timer on the game manager, which pauses the enemy's attack
         enemy.stunTimerStart(4f);
+        minion.raiseThreat(100);
+        minion.isAbility2OnCooldown = true;
+        minion.startAbilityTimer(minion.ability2CooldownTimer);
     };
 
     public override void _Ready()
