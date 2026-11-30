@@ -21,8 +21,12 @@ public class GameManager : Node
     Minion monk;
 
     Portal portal;
+    Player player;
 
     Control mouseTrackedNode;
+
+    bool isGamePaused = false;
+    bool isUpgradePromptUp = false;
 
 
 
@@ -54,7 +58,18 @@ public class GameManager : Node
                 Minion m = (Minion)minion;
                 minionList.Add(m);
                 m.Connect("emitAttackSignal", this, nameof(attackFromMinionRecieved));
-                warrior = m;
+                if(minion is Warrior)
+                {
+                    warrior = m;
+                }
+                else if (minion is Monk)
+                {
+                    monk = m;
+                }
+                else if (minion is Rouge)
+                {
+                    rogue = m;
+                }
             }
         }
 
@@ -69,6 +84,20 @@ public class GameManager : Node
                 p.Connect("emitPortalDeathSignal", this, nameof(portalDeathSignalRecieved));
 
                 portal = p;
+            }
+        }
+
+        
+        Godot.Collections.Array playerRowArr = GetNode("/root/Control/Field/PortalRow").GetChildren();
+        foreach (var playerControl in playerRowArr)
+        {
+            if (playerControl is Player)
+            {
+                Player p = (Player)playerControl;
+                p.Connect("gameOverSignal", this, nameof(gameOverSignalRecieved));
+                // p.Connect("emitPortalDeathSignal", this, nameof(portalDeathSignalRecieved));
+
+                player = p;
             }
         }
 
@@ -100,8 +129,14 @@ public class GameManager : Node
            */
             if (warrior != null && warrior is Minion)
             {
-                selectedMinion = (Minion)warrior;
+                if (warrior.isDead)
+                {
+                    warrior.revive();
+                } else
+                {
+                    selectedMinion = (Minion)warrior;
                 GD.Print("Warrior Selected = " + warrior.Name);
+                }
             }
             else
             {
@@ -111,11 +146,41 @@ public class GameManager : Node
         }
         else if (Input.IsActionJustPressed("Select_Rouge"))
         {
-            GD.Print("Rogue Selected");
+            if (rogue != null && rogue is Minion)
+            {
+                if (rogue.isDead)
+                {
+                    rogue.revive();
+                }
+                else
+                {
+                    selectedMinion = (Minion)rogue;
+                    GD.Print("Rogue Selected = " + rogue.Name);
+                }
+            }
+            else
+            {
+                GD.Print("Issue selecting Rogue");
+            }
         }
         else if (Input.IsActionJustPressed("Select_Monk"))
         {
-            GD.Print("Monk Selected");
+            if (monk != null && monk is Minion)
+            {
+                if (monk.isDead)
+                {
+                    monk.revive();
+                }
+                else
+                {
+                    selectedMinion = (Minion)monk;
+                    GD.Print("Monk Selected = " + monk.Name);
+                }
+            }
+            else
+            {
+                GD.Print("Issue selecting Monk");
+            }
         }
         else if (Input.IsActionJustPressed("Ability_1"))
         {
@@ -132,7 +197,6 @@ public class GameManager : Node
                     selectedMinion.target = (Enemy)mouseTrackedNode;
                 }
             }
-
 
         }
         else if (Input.IsActionJustPressed("Ability_2"))
@@ -178,6 +242,18 @@ public class GameManager : Node
             Should not be functional during upgrade time
             */
             GD.Print("Pause Pressed");
+            if (!isGamePaused && !isUpgradePromptUp)
+            {
+                GetTree().Paused = true;
+                isGamePaused = true;
+                GD.Print("Paused");
+            }
+            else if (isGamePaused && !isUpgradePromptUp)
+            {
+                GetTree().Paused = false;
+                isGamePaused = false;
+                GD.Print("Unpaused");
+            }
         }
     }
 
@@ -228,6 +304,16 @@ public class GameManager : Node
         GD.Print("Portal Signal Recieved");
         //spawn new enemy
         //if all slots are full give a 1/5th HP heal
+    }
+
+    public void reviveSignalRecived()
+    {
+        
+    }
+
+    public void gameOverSignalRecieved()
+    {
+        
     }
 
 

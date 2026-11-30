@@ -19,6 +19,16 @@ public class Enemy : Unit
     private double dotCounter;
     private double dotStregnth;
     private double dotMaxStack = 30;
+
+    public Timer defenseDebuffTimer;
+
+
+    public Timer attackSpeedDebuffTimer;
+
+    public float originalAttackSpeed;
+    public float originalDefense;
+
+
     
     [Signal]
     public delegate void emitDeathSignal(Enemy enemy);
@@ -39,6 +49,9 @@ public class Enemy : Unit
         
         this.dotCounter = 0;
         this.dotStregnth = 0;
+
+        this.originalAttackSpeed = attackSpeed;
+        this.originalDefense = def;
         
     }
 
@@ -92,15 +105,6 @@ public class Enemy : Unit
         stunTimer.Connect("timeout", this, nameof(stunTimerTimeout));
 
     }
-
-    public void stunTimerTimeout()
-    {
-        GD.Print("Stun ended");
-        isStunned = false;
-        attackTimer.Start();
-
-    }
-
     public void dotTimerConfig(Timer timer)
     {
         GD.Print(timer.Name);
@@ -111,6 +115,36 @@ public class Enemy : Unit
         timer.Connect("timeout",this,nameof(dotTimerTimeout));
 
     }
+    public void attackSpeedDebuffTimerConfig(Timer timer)
+    {
+        GD.Print(timer.Name);
+        timer.WaitTime = 4f;
+        timer.OneShot = false;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = false;
+        timer.Connect("timeout",this,nameof(attackSpeedDebuffTimerTimeout));
+
+    }
+    public void defenseDebuffTimerConfig(Timer timer)
+    {
+        GD.Print(timer.Name);
+        timer.WaitTime = 4f;
+        timer.OneShot = false;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = false;
+        timer.Connect("timeout",this,nameof(defenseDebuffTimerTimeout));
+
+    }
+
+    public void stunTimerTimeout()
+    {
+        GD.Print("Stun ended");
+        isStunned = false;
+        attackTimer.Start();
+
+    }
+
+
     public void damageOverTime(double count, double strength)
     {
         
@@ -131,10 +165,61 @@ public class Enemy : Unit
         {
             dotTimer.Stop();
         }
+    }
+
+    public void defenseDebuff(float amount, float time)
+    {
+        //set current def to - some percentage
+        this.def = (float) originalDefense * amount;
+        defenseDebuffTimer.WaitTime = time;
+        defenseDebuffTimer.Start();
+
+    }
+
+    public void defenseDebuffTimerTimeout()
+    {
+        GD.Print("Defense debuff end");
+        this.def = originalDefense;
+
+    }
+
+    public void attackSpeedDebuff(float amount, float time)
+    {
+        //set current attackspeed to some percentage
+        float debuffAmt = (float) originalAttackSpeed * amount;
+        this.attackSpeed = originalAttackSpeed + debuffAmt;
+        attackSpeedDebuffTimer.WaitTime = time;
+        attackSpeedDebuffTimer.Start();
+    }
+
+    public void attackSpeedDebuffTimerTimeout()
+    {
+        GD.Print("Attack speed debuff end");
+        this.attackSpeed = originalAttackSpeed;
+    }
+
     public void sendDeathSignal(Enemy enemy)
     {
         EmitSignal(nameof(emitDeathSignal), enemy);
         this.isDead = true;
+    }
+
+
+
+      public void attackSignal()
+    {
+        GD.Print("[Enemy] Attack signal");
+        if(targetPriority[0] is Unit)
+        {
+            Unit unit = (Unit)targetPriority[0];
+            unit.calculateDamage(damagePerAttack);
+        }
+        else
+        {
+            GD.Print("Error, Target is not of type Unit");
+        }
+        attackTimer.WaitTime = attackSpeed;
+        attackTimer.Start();
     }
 
 }

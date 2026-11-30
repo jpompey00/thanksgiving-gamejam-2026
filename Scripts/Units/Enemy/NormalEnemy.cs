@@ -33,10 +33,8 @@ public class NormalEnemy : Enemy
 
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
         healthBar.MaxValue = hp;
-        AddChild(attackTimer);
-        this.dotTimer = new Timer();
-        this.dotTimerConfig(dotTimer);
-        AddChild(dotTimer);
+
+
     }
 
     public override void _Process(float delta)
@@ -65,26 +63,24 @@ public class NormalEnemy : Enemy
     {
         attackTimer = new Timer();
         timerConfig(attackTimer, this);
-        // attackTimer.Connect("timeout", this, nameof(attackUnit));
+        attackTimer.OneShot = true;
         attackTimer.Connect("timeout", this, nameof(attackSignal));
-        dotTimer = new Timer();
-        timerConfig(dotTimer, this);
-
         
+        dotTimer = new Timer();
+        this.dotTimerConfig(dotTimer);
+
+        defenseDebuffTimer = new Timer();
+        this.defenseDebuffTimerConfig(defenseDebuffTimer);
+
+        attackSpeedDebuffTimer = new Timer();
+        this.attackSpeedDebuffTimerConfig(attackSpeedDebuffTimer);
+
+        AddChild(attackTimer);
+        AddChild(dotTimer);
+        AddChild(attackSpeedDebuffTimer);
+        AddChild(defenseDebuffTimer);
     }
 
-    public void attackSignal()
-    {
-        GD.Print("[Enemy] Attack signal");
-        if(targetPriority[0] is Unit)
-        {
-            Unit unit = (Unit)targetPriority[0];
-            unit.calculateDamage(damagePerAttack);
-        }
-        else
-        {
-            GD.Print("Error, Target is not of type Unit");
-        }
+  
 
-    }
 }

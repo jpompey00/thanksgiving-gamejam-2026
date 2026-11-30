@@ -61,19 +61,4 @@ public class DefenseEnemy : Enemy
         // attackTimer.Connect("timeout", this, nameof(attackUnit));
         attackTimer.Connect("timeout", this, nameof(attackSignal));
     }
-
-    public void attackSignal()
-    {
-        GD.Print("[Enemy] Attack signal");
-        if (targetPriority[0] is Unit)
-        {
-            Unit unit = (Unit)targetPriority[0];
-            unit.calculateDamage(damagePerAttack);
-        }
-        else
-        {
-            GD.Print("Error, Target is not of type Unit");
-        }
-
-    }
 }

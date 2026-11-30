@@ -18,35 +18,44 @@ public class Rouge : Minion
     public float dotDamage = 2f;
     public float dotCount = 5;
 
+    public float defenseShredAmount = .3f;
+
+    public float defenseShredTime = 5f;
+
     public Rouge()
     : base(HP, DAMAGE_PER_ATTACK,
     ATTACK_SPEED, DEF, HP_REGEN, ABILITY1_COOLDOWN,
-    ABILITY2_COOLDOWN, damageAbility, stunAbility, new List<Modifier>(),
+    ABILITY2_COOLDOWN, dotAbility, defenseShred, new List<Modifier>(),
     THREAT_DECAY_RATE, POSITION, IS_PLAYER)
     {
 
     }
 
     
-    static Action<Enemy, Minion> damageAbility = (enemy, minion) =>
+    static Action<Enemy, Minion> dotAbility = (enemy, minion) =>
     {
         //if unit currenthp > 0 do self damage
         //if unit currenthp <=0 heal self
         if (enemy != null && minion != null && minion is Rouge)
         {
             Rouge r = (Rouge)minion;
-            
             //Dot ability, tag enemy, use variable to add dot counter and strenghth from this class, to enemy.cs 
             enemy.damageOverTime(r.dotCount,r.dotDamage);
-            //enemy.calculateDamage(damage);
-            //GD.Print("Rouge Damage fired");
+            r.raiseThreat(30);
+            r.isAbility1OnCooldown = true;
+            r.startAbilityTimer(r.ability1CooldownTimer);
         }
     };
-    static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
+    static Action<Enemy, Minion> defenseShred = (enemy, minion) =>
     {
-        //start a pause timer on the game manager, which pauses the enemy's attack
-        enemy.isStunned = true;
-
+        if (enemy != null && minion != null && minion is Rouge)
+        {
+            Rouge r = (Rouge)minion;
+            enemy.defenseDebuff(r.defenseShredAmount, r.defenseShredTime);
+            r.raiseThreat(20);
+            r.isAbility2OnCooldown = true;
+            r.startAbilityTimer(r.ability2CooldownTimer);
+        }
     };
 
     public override void _Ready()
@@ -58,18 +67,6 @@ public class Rouge : Minion
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
         healthBar.MaxValue = this.hp;
         AddChild(attackTimer);
-    }
-
-    public override void _Process(float delta)
-    {
-        if (attackIntervalBar != null && attackTimer != null)
-        {
-            attackIntervalBar.Value = attackTimer.TimeLeft;
-        }
-        if (healthBar != null && currentHp > 0)
-        {
-            healthBar.Value = currentHp;
-        }
     }
 
     public void timerSetup()

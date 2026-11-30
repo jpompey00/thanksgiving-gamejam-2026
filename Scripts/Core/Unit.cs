@@ -50,10 +50,17 @@ public class Unit : Control
 
     public void timerConfig(Timer timer, Unit unit)
     {
-        attackTimer.WaitTime = unit.attackSpeed;
-        attackTimer.OneShot = false;
-        attackTimer.PauseMode = PauseModeEnum.Inherit;
-        attackTimer.Autostart = true;
+        timer.WaitTime = unit.attackSpeed;
+        timer.OneShot = false;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = true;
 
     }
+
+    // public void changeAttackTimerWaitTime(float newWaitTime)
+    // {
+    //     attackTimer.Stop();
+    //     attackTimer.WaitTime = newWaitTime;
+    //     attackTimer.Start();
+    // }
 }

@@ -19,6 +19,14 @@ public class Player : Unit, IFriendly
     public bool isPlayer {get;}
     public float reviveCooldown;
 
+    public ProgressBar reviveProgressBar; 
+    public Timer reviveCooldownTimer;
+
+    public bool canRevive = true;
+
+    [Signal]
+    public delegate void gameOverSignal();
+    
     public Player()
     : base(HP, DEF, DAMAGE_PER_ATTACK, ATTACK_SPEED)
     {
@@ -29,4 +37,56 @@ public class Player : Unit, IFriendly
         this.isPlayer = true;
         this.reviveCooldown = 4;
     }
+
+    public override void _Ready()
+    {
+        reviveProgressBar = GetNode<ProgressBar>("Respawn Bar");
+        healthBar = GetNode<ProgressBar>("Hp Bar");
+        reviveCooldownTimer = new Timer();
+        reviveProgressBar.MaxValue = reviveCooldown;
+        healthBar.MaxValue = currentHp;
+        reviveTimerConfig(reviveCooldownTimer, this);
+    }
+
+    public override void _Process(float delta)
+    {
+        
+        healthBar.Value = currentHp;
+        reviveProgressBar.Value = reviveCooldownTimer.WaitTime;
+        if(currentHp <= 0 && isDead)
+        {
+            emitGameOverSignal();
+        }
+    }
+
+
+    public void emitGameOverSignal()
+    {
+        isDead = true;
+        EmitSignal("gameOverSignal");
+    }
+
+    public void reviveTimerConfig (Timer timer, Player p)
+    {
+        timer.WaitTime = p.reviveCooldown;
+        timer.OneShot = true;
+        timer.PauseMode = PauseModeEnum.Inherit;
+        timer.Autostart = false;
+        timer.Connect("timeout", this, nameof(reviveTimerTimeout));
+
+    }
+
+    public void reviveTimerTimeout()
+    {
+        canRevive = true;
+        reviveCooldownTimer.Stop();
+    }
+
+    public void startReviveTimer()
+    {
+        canRevive = false;
+        reviveCooldownTimer.WaitTime = reviveCooldown;
+        reviveCooldownTimer.Start();
+    }
+    
 }

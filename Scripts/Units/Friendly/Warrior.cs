@@ -65,8 +65,8 @@ public class Warrior : Minion
 
     public override void _Ready()
     {
-        attackIntervalBar = GetNode<ProgressBar>("/root/Control/Field/MinionRow/WarriorTest1/Hit Timer");
-        healthBar = GetNode<ProgressBar>("/root/Control/Field/MinionRow/WarriorTest1/Hp Bar");
+        attackIntervalBar = GetNode<ProgressBar>("Hit Timer");
+        healthBar = GetNode<ProgressBar>("Hp Bar");
         timerSetup();
 
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
@@ -74,17 +74,6 @@ public class Warrior : Minion
         AddChild(attackTimer);
     }
 
-    public override void _Process(float delta)
-    {
-        if (attackIntervalBar != null && attackTimer != null)
-        {
-            attackIntervalBar.Value = attackTimer.TimeLeft;
-        }
-        if (healthBar != null && currentHp > 0)
-        {
-            healthBar.Value = currentHp;
-        }
-    }
 
     public void timerSetup()
     {

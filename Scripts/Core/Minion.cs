@@ -17,7 +17,7 @@ public class Minion : Unit, IMinion, IFriendly
     public Action<Enemy, Minion> ability2 { get; set; }
     public List<Modifier> modifiers { get; set; }
 
-    public float threat { get; set;}
+    public float threat { get; set; }
 
     public float threatDecayRate { get; }
 
@@ -29,7 +29,7 @@ public class Minion : Unit, IMinion, IFriendly
 
     public NextAction nextAction { get; set; }
 
-    public Enemy target{get;set;}
+    public Enemy target { get; set; }
 
     [Signal]
     public delegate void emitAttackSignal(NextAction action, Minion minion);
@@ -67,6 +67,23 @@ public class Minion : Unit, IMinion, IFriendly
         this.isAlive = true;
         this.isPlayer = isPlayer;
         this.target = null;
+    }
+
+
+    public override void _Process(float delta)
+    {
+        if (attackIntervalBar != null && attackTimer != null)
+        {
+            attackIntervalBar.Value = attackTimer.TimeLeft;
+        }
+        if (healthBar != null && currentHp > 0)
+        {
+            healthBar.Value = currentHp;
+        }
+        if (currentHp <= 0 && !isDead)
+        {
+            hasDied();
+        }
     }
 
     //needs a signal because enemy can change.
@@ -123,15 +140,15 @@ public class Minion : Unit, IMinion, IFriendly
 
     public void startAbilityTimer(Timer timer)
     {
-        
-        
+
+
         timer.Start();
     }
 
 
     public void raiseThreat(float amt)
     {
-        if(threat + amt > 100)
+        if (threat + amt > 100)
         {
             threat = 100;
         }
@@ -148,5 +165,27 @@ public class Minion : Unit, IMinion, IFriendly
     public void ability2TimerTimeout()
     {
         this.isAbility2OnCooldown = false;
+    }
+
+    public void heal(double heal)
+    {
+        //overheal is allowed
+        currentHp += heal;
+        GD.Print("Heal inflicted by Ability");
+    }
+
+    public void revive()
+    {
+        if (this.isDead)
+        {
+            currentHp = hp / 50;
+            isDead = false;
+            attackTimer.Start();
+        }
+    }
+
+    public void hasDied()
+    {
+        attackTimer.Stop();
     }
 }
