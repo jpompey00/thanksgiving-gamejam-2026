@@ -4,10 +4,10 @@ using System.Collections.Generic;
 
 public class AttackEnemy : Enemy
 {
-    private const double HP = 35;
-    private const float DAMAGE_PER_ATTACK = 4.5f;
+    private const double HP = 180;
+    private const float DAMAGE_PER_ATTACK = 30f;
     private const float ATTACK_SPEED = 4.5f;
-    private const float DEF = 10f;
+    private const float DEF = 15f;
 
     public AttackEnemy()
     : base(HP, DAMAGE_PER_ATTACK, ATTACK_SPEED, DEF,

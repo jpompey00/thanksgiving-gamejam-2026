@@ -6,21 +6,22 @@ using System.Security.Permissions;
 
 public class Warrior : Minion
 {
-    private const double HP = 150;
-    private const float DAMAGE_PER_ATTACK = 10f;
-    private const float ATTACK_SPEED = 3f;
-    private const double DEF = 20;
+    private const double HP = 600;
+    private const float DAMAGE_PER_ATTACK = 48f;
+    private const float ATTACK_SPEED = 4f;
+    private const double DEF = 40;
     private const float HP_REGEN = 0f;
     private const float ABILITY1_COOLDOWN = 5f;
-    private const float ABILITY2_COOLDOWN = 10f;
+    private const float ABILITY2_COOLDOWN = 7.5f;
     private const float THREAT_DECAY_RATE = 2f;
     private const int POSITION = 1;
     private const bool IS_PLAYER = false;
 
     public double abilityMultiplier = 3.0;
     public float stunDuration = 4f;
-    public double selfDamageAmount = 10;
-    public double selfHealAmount = 10;
+    //fractions of max HP
+    public double selfDamagePercent = 0.2;
+    public double selfHealPercent = 0.25;
 
 
     public Warrior()
@@ -93,15 +94,17 @@ public class Warrior : Minion
     //edit numbers
     public void selfDamage()
     {
-        currentHp -= selfDamageAmount;
-        spawnDamageNumber(selfDamageAmount, FRIENDLY_DAMAGE_COLOR);
+        double amount = hp * selfDamagePercent;
+        currentHp -= amount;
+        spawnDamageNumber(amount, FRIENDLY_DAMAGE_COLOR);
         // GD.Print("Self Damage inflicted by Ability");
     }
 
     public void selfHeal()
     {
-        currentHp += selfHealAmount;
-        spawnHealNumber(selfHealAmount);
+        double amount = hp * selfHealPercent;
+        currentHp += amount;
+        spawnHealNumber(amount);
         // GD.Print("Self Heal inflicted by Ability");
     }
 

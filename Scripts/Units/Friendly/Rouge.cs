@@ -5,22 +5,22 @@ using System.Security.Permissions;
 
 public class Rouge : Minion
 {
-    private const double HP = 150;
-    private const float DAMAGE_PER_ATTACK = 1f;
-    private const float ATTACK_SPEED = 3f;
+    private const double HP = 400;
+    private const float DAMAGE_PER_ATTACK = 22f;
+    private const float ATTACK_SPEED = 2f;
     private const double DEF = 20;
     private const float HP_REGEN = 0f;
-    private const float ABILITY1_COOLDOWN = 5f;
-    private const float ABILITY2_COOLDOWN = 10f;
+    private const float ABILITY1_COOLDOWN = 15f;
+    private const float ABILITY2_COOLDOWN = 15f;
     private const float THREAT_DECAY_RATE = 5f;
     private const int POSITION = 2;
     private const bool IS_PLAYER = false;
-    public float dotDamage = 2f;
+    public float dotDamage = 32f;
     public float dotCount = 5;
 
-    public float defenseShredAmount = .3f;
+    public float defenseShredAmount = .4f;
 
-    public float defenseShredTime = 5f;
+    public float defenseShredTime = 12f;
 
     public Rouge()
     : base(HP, DAMAGE_PER_ATTACK,

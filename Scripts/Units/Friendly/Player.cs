@@ -3,10 +3,10 @@ using System;
 
 public class Player : Unit, IFriendly
 {
-    private const double HP = 100;
+    private const double HP = 300;
     private const float DAMAGE_PER_ATTACK = 1f;
     private const float ATTACK_SPEED = 0;
-    private const double DEF = 5;
+    private const double DEF = 10;
 
     public float threat {get;}
 
@@ -35,7 +35,7 @@ public class Player : Unit, IFriendly
         this.position = 4;
         this.isAlive = true;
         this.isPlayer = true;
-        this.reviveCooldown = 4;
+        this.reviveCooldown = 60;
     }
 
     public override void _Ready()

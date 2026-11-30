@@ -5,10 +5,10 @@ using System.Collections.Generic;
 public class DefenseEnemy : Enemy
 {
     // Declare member variables here. Examples:
-    private const double HP = 45;
-    private const float DAMAGE_PER_ATTACK = 2f;
-    private const float ATTACK_SPEED = 4.5f;
-    private const float DEF = 30f;
+    private const double HP = 200;
+    private const float DAMAGE_PER_ATTACK = 16f;
+    private const float ATTACK_SPEED = 4f;
+    private const float DEF = 80f;
 
     public DefenseEnemy()
     : base(HP, DAMAGE_PER_ATTACK, ATTACK_SPEED, DEF,

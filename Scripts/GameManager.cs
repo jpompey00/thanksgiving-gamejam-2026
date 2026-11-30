@@ -30,6 +30,12 @@ public class GameManager : Node
     bool isGameOver = false;
     CanvasLayer upgradeMenu;
 
+    //a dead minion needs a second press within this time to be revived
+    const ulong REVIVE_CONFIRM_MS = 1500;
+    Minion reviveCandidate;
+    ulong reviveFirstPress;
+    Label revivePrompt;
+
     //static so it survives the scene reload on restart
     static bool hasSeenStartScreen = false;
     CanvasLayer startScreen;
@@ -130,6 +136,10 @@ public class GameManager : Node
 
     public override void _Process(float delta)
     {
+        if (reviveCandidate != null && OS.GetTicksMsec() - reviveFirstPress > REVIVE_CONFIRM_MS)
+        {
+            clearRevivePrompt();
+        }
         inputManager();
     }
 
@@ -180,11 +190,7 @@ public class GameManager : Node
             {
                 if (warrior.isDead)
                 {
-                    if (player.canRevive)
-                    {
-                        warrior.revive();
-                        player.startReviveTimer();
-                    }
+                    tryRevive(warrior);
                 } else
                 {
                     selectMinion(warrior);
@@ -203,11 +209,7 @@ public class GameManager : Node
             {
                 if (rogue.isDead)
                 {
-                    if (player.canRevive)
-                    {
-                        rogue.revive();
-                        player.startReviveTimer();
-                    }
+                    tryRevive(rogue);
                 }
                 else
                 {
@@ -226,11 +228,7 @@ public class GameManager : Node
             {
                 if (monk.isDead)
                 {
-                    if (player.canRevive)
-                    {
-                        monk.revive();
-                        player.startReviveTimer();
-                    }
+                    tryRevive(monk);
                 }
                 else
                 {
@@ -303,6 +301,15 @@ public class GameManager : Node
             direct all aggro toward that one
             */
             // GD.Print("Group Target Pressed");
+            if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
+            {
+                Enemy enemy = (Enemy)mouseTrackedNode;
+                minionList.Where(m => !m.isDead).ToList().ForEach(m =>
+                {
+                    m.setAction(NextAction.AUTO);
+                    m.target = enemy;
+                });
+            }
         }
         else if (Input.IsActionJustPressed("Pause"))
         {
@@ -330,8 +337,49 @@ public class GameManager : Node
 
 
 
+    //the first press shows a prompt, a second press on the same minion revives it
+    private void tryRevive(Minion minion)
+    {
+        if (!player.canRevive)
+        {
+            clearRevivePrompt();
+            return;
+        }
+
+        if (reviveCandidate == minion && OS.GetTicksMsec() - reviveFirstPress <= REVIVE_CONFIRM_MS)
+        {
+            clearRevivePrompt();
+            minion.revive();
+            player.startReviveTimer();
+            return;
+        }
+
+        clearRevivePrompt();
+        reviveCandidate = minion;
+        reviveFirstPress = OS.GetTicksMsec();
+        showRevivePrompt(minion);
+    }
+
+    private void showRevivePrompt(Minion minion)
+    {
+        revivePrompt = new Label();
+        revivePrompt.Text = "Press Again to Revive";
+        revivePrompt.MouseFilter = Control.MouseFilterEnum.Ignore;
+        revivePrompt.AddFontOverride("font", Unit.getNumberFont());
+        GetNode("/root/Control").AddChild(revivePrompt);
+        revivePrompt.RectGlobalPosition = minion.RectGlobalPosition + minion.RectSize / 2 - revivePrompt.GetMinimumSize() / 2;
+    }
+
+    private void clearRevivePrompt()
+    {
+        reviveCandidate = null;
+        revivePrompt?.QueueFree();
+        revivePrompt = null;
+    }
+
     private void selectMinion(Minion minion)
     {
+        clearRevivePrompt();
         selectedMinion?.setSelected(false);
         selectedMinion = minion;
         selectedMinion?.setSelected(true);
@@ -473,6 +521,7 @@ public class GameManager : Node
             return;
         }
 
+        clearRevivePrompt();
         nextLevel();
 
         //remove any surviving enemies

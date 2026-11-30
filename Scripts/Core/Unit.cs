@@ -102,7 +102,7 @@ public class Unit : Control
         tween.Start();
     }
 
-    private static DynamicFont getNumberFont()
+    public static DynamicFont getNumberFont()
     {
         if (numberFont == null)
         {

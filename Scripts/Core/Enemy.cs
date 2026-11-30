@@ -215,7 +215,7 @@ public class Enemy : Unit
     public void dotTimerConfig(Timer timer)
     {
         // GD.Print(timer.Name);
-        timer.WaitTime = 4f;
+        timer.WaitTime = 1.5f;
         timer.OneShot = false;
         timer.PauseMode = PauseModeEnum.Inherit;
         timer.Autostart = false;

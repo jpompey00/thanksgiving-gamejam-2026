@@ -36,11 +36,11 @@ public static class Database
     };
     public static Action<Unit> AttackIncreaseLv1 = unit =>
     {
-        unit.damagePerAttack += 1;
+        unit.damagePerAttack += 3;
     };
     public static Action<Unit> AttackIncreaseLv2 = unit =>
     {
-        unit.damagePerAttack += 2;
+        unit.damagePerAttack += 6;
     };
 
     //must stay below the effects above, static fields are set in order
@@ -69,16 +69,16 @@ public static class Database
         {
             if (unit is Minion m)
             {
-                m.hp += 25;
+                m.hp += 75;
             }
-        }, "+25 max HP", "res://Assets/CardIcons/heal-icon-1.png", "Vitality"),
+        }, "+75 max HP", "res://Assets/CardIcons/heal-icon-1.png", "Vitality"),
         new Modifier(unit =>
         {
             if (unit is Minion m)
             {
-                m.damagePerAttack += 2;
+                m.damagePerAttack += 6;
             }
-        }, "+2 attack damage", "res://Assets/CardIcons/attack-icon-2.png", "Sharpen"),
+        }, "+6 attack damage", "res://Assets/CardIcons/attack-icon-2.png", "Sharpen"),
         new Modifier(unit =>
         {
             if (unit is Minion m)
@@ -90,9 +90,9 @@ public static class Database
         {
             if (unit is Minion m)
             {
-                m.def += 8;
+                m.def += 10;
             }
-        }, "+8 defense", "res://Assets/CardIcons/defense-icon-1.png", "Iron Skin"),
+        }, "+10 defense", "res://Assets/CardIcons/defense-icon-1.png", "Iron Skin"),
         new Modifier(unit =>
         {
             if (unit is Minion m)
@@ -119,30 +119,30 @@ public static class Database
         {
             if (unit is Warrior w)
             {
-                w.selfDamageAmount = Math.Max(w.selfDamageAmount - 3, 0);
+                w.selfDamagePercent = Math.Max(w.selfDamagePercent - 0.03, 0);
             }
-        }, "Warrior takes 3 less self damage", "res://Assets/CardIcons/defense-icon-1.png", "Reckless Vigor") { targetType = typeof(Warrior) },
+        }, "Warrior damage ability costs 3% less HP", "res://Assets/CardIcons/defense-icon-1.png", "Reckless Vigor") { targetType = typeof(Warrior) },
         new Modifier(unit =>
         {
             if (unit is Warrior w)
             {
-                w.selfHealAmount += 5;
+                w.selfHealPercent += 0.05;
             }
-        }, "Warrior heals 5 more on a killing blow", "res://Assets/CardIcons/attack-icon-1.png", "Bloodthirst") { targetType = typeof(Warrior) },
+        }, "Warrior heals 5% more HP on a killing blow", "res://Assets/CardIcons/attack-icon-1.png", "Bloodthirst") { targetType = typeof(Warrior) },
         new Modifier(unit =>
         {
             if (unit is Rouge r)
             {
-                r.dotDamage += 1f;
+                r.dotDamage += 6f;
             }
-        }, "Rogue poison deals 1 more damage", "res://Assets/CardIcons/poision-icon-1.png", "Potent Venom") { targetType = typeof(Rouge) },
+        }, "Rogue poison deals 6 more damage", "res://Assets/CardIcons/poision-icon-1.png", "Potent Venom") { targetType = typeof(Rouge) },
         new Modifier(unit =>
         {
             if (unit is Rouge r)
             {
-                r.dotCount += 2f;
+                r.dotCount += 1f;
             }
-        }, "Rogue poison ticks 2 more times", "res://Assets/CardIcons/poision-icon-2.png", "Lingering Venom") { targetType = typeof(Rouge) },
+        }, "Rogue poison ticks 1 more time", "res://Assets/CardIcons/poision-icon-2.png", "Lingering Venom") { targetType = typeof(Rouge) },
         new Modifier(unit =>
         {
             if (unit is Rouge r)
@@ -154,9 +154,9 @@ public static class Database
         {
             if (unit is Monk m)
             {
-                m.healAmount += 10;
+                m.healBonus += 25;
             }
-        }, "Monk heals 10 more", "res://Assets/CardIcons/heal-icon-2.png", "Greater Mending") { targetType = typeof(Monk) },
+        }, "Monk heals 25 more", "res://Assets/CardIcons/heal-icon-2.png", "Greater Mending") { targetType = typeof(Monk) },
         new Modifier(unit =>
         {
             if (unit is Monk m)
@@ -168,10 +168,10 @@ public static class Database
         {
             if (unit is Player p)
             {
-                p.hp += 25;
-                p.currentHp += 25;
+                p.hp += 75;
+                p.currentHp += 75;
             }
-        }, "Player gains 25 max HP and heals 25", "res://Assets/CardIcons/heal-icon-1.png", "Fortify") { targetType = typeof(Player) }
+        }, "Player gains 75 max HP and heals 75", "res://Assets/CardIcons/heal-icon-1.png", "Fortify") { targetType = typeof(Player) }
     };
 
 }
