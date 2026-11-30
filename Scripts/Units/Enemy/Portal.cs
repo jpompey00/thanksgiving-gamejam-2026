@@ -69,6 +69,21 @@ public class Portal : Enemy, IPortal
     }
 
 
+    public void resetForLevel(int newLevel)
+    {
+        level = newLevel;
+        hp = setHP(HP, HP_SCALE, level);
+        currentHp = hp;
+        respawnTime = setRespawnTimer(level);
+        isDead = false;
+
+        healthBar.MaxValue = hp;
+        healthBar.Value = currentHp;
+        respawnTimer.WaitTime = respawnTime;
+        respawnProgressBar.MaxValue = respawnTime;
+        respawnTimer.Start();
+    }
+
     static public float setRespawnTimer(double level)
     {
         double scaled = MAX_RESPAWN_TIME * Math.Pow(RESPAWN_SCALE, Math.Max(level - 1, 0));

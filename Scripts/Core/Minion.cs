@@ -188,6 +188,28 @@ public class Minion : Unit, IMinion, IFriendly
         }
     }
 
+    //living minions heal 1/3 of max HP, dead minions stay dead
+    public void resetForLevel()
+    {
+        if (!isDead && currentHp > 0)
+        {
+            if (currentHp < hp)
+            {
+                currentHp = Math.Min(currentHp + hp / 3, hp);
+            }
+            attackTimer.Start();
+        }
+
+        threat = 0;
+        target = null;
+        nextAction = NextAction.AUTO;
+
+        ability1CooldownTimer.Stop();
+        ability2CooldownTimer.Stop();
+        isAbility1OnCooldown = false;
+        isAbility2OnCooldown = false;
+    }
+
     public void hasDied()
     {
         isDead = true;

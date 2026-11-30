@@ -44,7 +44,7 @@ public static class Database
     };
 
     //must stay below the effects above, static fields are set in order
-    static Modifier EnemyDefIncreaseLevel1 = new Modifier(EnemyDefIncreaseLv1, "Description", "Path to Icon");
+    static Modifier EnemyDefIncreaseLevel1 = new Modifier(EnemyDefIncreaseLv1, "Description", "res://Assets/Buffs/Def_Up.png");
     static Modifier EnemyDefIncreaseLevel2 = new Modifier(DefIncreaseLv2, "Greatly increases enemy defense", "res://Assets/Buffs/Def_Up.png");
     static Modifier EnemyAttackSpeedIncreaseLevel1 = new Modifier(AttackSpeedIncreaseLv1, "Increases enemy attack speed", "res://Assets/Buffs/Attack_Speed_Up.png");
     static Modifier EnemyAttackSpeedIncreaseLevel2 = new Modifier(AttackSpeedIncreaseLv2, "Greatly increases enemy attack speed", "res://Assets/Buffs/Attack_Speed_Up.png");

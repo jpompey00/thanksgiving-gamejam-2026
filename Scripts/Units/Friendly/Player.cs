@@ -66,6 +66,12 @@ public class Player : Unit, IFriendly
         EmitSignal("gameOverSignal");
     }
 
+    public void resetForLevel()
+    {
+        reviveCooldownTimer.Stop();
+        canRevive = true;
+    }
+
     public void reviveTimerConfig (Timer timer, Player p)
     {
         timer.WaitTime = p.reviveCooldown;

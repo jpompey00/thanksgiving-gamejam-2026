@@ -328,9 +328,38 @@ public class GameManager : Node
     {
         // GD.Print("Portal Death Signal Recieved");
         portal.respawnTimer.Stop();
+        //deferred so the portal finishes dying before it gets reset
+        CallDeferred(nameof(startNextLevel));
         //pause game
         //display upgrades
         //allow selection
+    }
+
+    public void startNextLevel()
+    {
+        if (isGameOver)
+        {
+            return;
+        }
+
+        nextLevel();
+
+        //remove any surviving enemies
+        enemyList.ToList().ForEach(e =>
+        {
+            enemyList.Remove(e);
+            replaceWithSlot(e);
+        });
+        mouseTrackedNode = null;
+
+        minionList.ForEach(m => m.resetForLevel());
+        player.resetForLevel();
+        portal.resetForLevel(level);
+
+        while (emptySlots.Count > 0)
+        {
+            spawnEnemy();
+        }
     }
 
     public void respawnPortalSignalRecieved()

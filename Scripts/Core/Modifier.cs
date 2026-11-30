@@ -8,7 +8,7 @@ public class Modifier
 
     public Action<Unit> modifierEffect;
     String description;
-    String iconPath;
+    public String iconPath;
 
     public Modifier(Action<Unit> mE, String d, String path)
     {

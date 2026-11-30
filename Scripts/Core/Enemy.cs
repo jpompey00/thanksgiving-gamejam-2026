@@ -29,6 +29,10 @@ public class Enemy : Unit
     public float originalAttackSpeed;
     public float originalDefense;
 
+    protected HBoxContainer buffContainer;
+    protected HBoxContainer debuffContainer;
+    private const int MAX_BUFF_ICONS = 4;
+
 
     
     [Signal]
@@ -282,10 +286,30 @@ public class Enemy : Unit
     //run before the enemy is added to the scene, so timers and bars use the new stats
     public void applyModifiers(List<Modifier> activeModifiers)
     {
-        activeModifiers.ForEach(m => m.modifierEffect(this));
+        buffContainer = GetNode<HBoxContainer>("Modifier Container/Buffs");
+        debuffContainer = GetNode<HBoxContainer>("Modifier Container/Debuffs");
+        activeModifiers.ForEach(x =>
+        {
+            x.modifierEffect(this);
+            addBuffIcon(x.iconPath);
+        });
         originalAttackSpeed = attackSpeed;
         originalDefense = (float)def;
         currentHp = hp;
+    }
+
+    private void addBuffIcon(string iconPath)
+    {
+        //only the first few are displayed, the rest still apply their effect
+        if (buffContainer.GetChildCount() >= MAX_BUFF_ICONS || !ResourceLoader.Exists(iconPath))
+        {
+            return;
+        }
+
+        TextureRect icon = new TextureRect();
+        icon.Texture = GD.Load<Texture>(iconPath);
+        icon.MouseFilter = MouseFilterEnum.Ignore;
+        buffContainer.AddChild(icon);
     }
 
     public void sendDeathSignal(Enemy enemy)
