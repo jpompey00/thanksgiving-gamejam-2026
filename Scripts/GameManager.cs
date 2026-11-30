@@ -40,7 +40,7 @@ public class GameManager : Node
     static bool hasSeenStartScreen = false;
     CanvasLayer startScreen;
     int startPage = 0;
-    readonly string[] startPages = { "res://Assets/Title-1.png", "res://Assets/Title-2.png" };
+    readonly string[] startPages = { "res://Assets/Title-1v2.png", "res://Assets/Title-2v2.png" };
 
     const double RESPAWN_HEAL_PERCENT = 0.2;
     //from this level on, enemies gain two modifiers per level

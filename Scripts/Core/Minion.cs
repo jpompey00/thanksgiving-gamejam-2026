@@ -47,6 +47,9 @@ public class Minion : Unit, IMinion, IFriendly
     private Control targetIcon;
     private bool isSelected;
     private static readonly Color COOLDOWN_TINT = new Color(0.3f, 0.3f, 0.3f);
+    //values above 1 brighten the icon
+    private static readonly Color QUEUED_TINT = new Color(1.6f, 1.3f, 0.3f);
+    private static readonly Color DEAD_TINT = new Color(0.35f, 0.35f, 0.35f);
 
     [Signal]
     public delegate void emitAttackSignal(NextAction action, Minion minion);
@@ -105,17 +108,24 @@ public class Minion : Unit, IMinion, IFriendly
         {
             hasDied();
         }
-        updateAbilityIcon("AbilityContainer/Ability1", isAbility1OnCooldown);
-        updateAbilityIcon("AbilityContainer/Ability2", isAbility2OnCooldown);
+        updateAbilityIcon("AbilityContainer/Ability1", isAbility1OnCooldown, nextAction == NextAction.ABILITY_1);
+        updateAbilityIcon("AbilityContainer/Ability2", isAbility2OnCooldown, nextAction == NextAction.ABILITY_2);
     }
 
-    //grays out an ability icon while it's on cooldown
-    private void updateAbilityIcon(string iconPath, bool onCooldown)
+    //grays out an ability icon while it's on cooldown, gold while it's queued
+    private void updateAbilityIcon(string iconPath, bool onCooldown, bool queued)
     {
         Control icon = GetNodeOrNull<Control>(iconPath);
         if (icon != null)
         {
-            icon.Modulate = onCooldown ? COOLDOWN_TINT : Colors.White;
+            if (onCooldown)
+            {
+                icon.Modulate = COOLDOWN_TINT;
+            }
+            else
+            {
+                icon.Modulate = queued && !isDead ? QUEUED_TINT : Colors.White;
+            }
         }
     }
 
@@ -217,6 +227,7 @@ public class Minion : Unit, IMinion, IFriendly
         {
             currentHp = hp / 50;
             isDead = false;
+            Modulate = Colors.White;
             attackTimer.Start();
             setTargetIconVisible(true);
             updateSelectionPanel();
@@ -257,6 +268,7 @@ public class Minion : Unit, IMinion, IFriendly
     public void hasDied()
     {
         isDead = true;
+        Modulate = DEAD_TINT;
         threat = 0;
         attackTimer.Stop();
         setTargetIconVisible(false);
