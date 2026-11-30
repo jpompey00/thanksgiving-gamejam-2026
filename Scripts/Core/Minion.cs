@@ -105,26 +105,26 @@ public class Minion : Unit, IMinion, IFriendly
         {
             case NextAction.AUTO:
                 //send attack
-                GD.Print("Queued up Auto Attack");
+                // GD.Print("Queued up Auto Attack");
                 nextAction = action;
                 break;
             case NextAction.ABILITY_1:
                 //send attack
                 if (isAbility1OnCooldown)
                 {
-                    GD.Print("Ability 1 is on cooldown");
+                    // GD.Print("Ability 1 is on cooldown");
                     break;
                 }
-                GD.Print("Queued up Ability 1");
+                // GD.Print("Queued up Ability 1");
                 nextAction = action;
                 break;
             case NextAction.ABILITY_2:
                 if (isAbility2OnCooldown)
                 {
-                    GD.Print("Ability 2 is on cooldown");
+                    // GD.Print("Ability 2 is on cooldown");
                     break;
                 }
-                GD.Print("Queued up Ability 2");
+                // GD.Print("Queued up Ability 2");
                 nextAction = action;
                 break;
         }
@@ -175,7 +175,7 @@ public class Minion : Unit, IMinion, IFriendly
     {
         //overheal is allowed
         currentHp += heal;
-        GD.Print("Heal inflicted by Ability");
+        // GD.Print("Heal inflicted by Ability");
     }
 
     public void revive()

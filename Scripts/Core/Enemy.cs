@@ -188,7 +188,7 @@ public class Enemy : Unit
     }
     public void dotTimerConfig(Timer timer)
     {
-        GD.Print(timer.Name);
+        // GD.Print(timer.Name);
         timer.WaitTime = 4f;
         timer.OneShot = false;
         timer.PauseMode = PauseModeEnum.Inherit;
@@ -198,7 +198,7 @@ public class Enemy : Unit
     }
     public void attackSpeedDebuffTimerConfig(Timer timer)
     {
-        GD.Print(timer.Name);
+        // GD.Print(timer.Name);
         timer.WaitTime = 4f;
         timer.OneShot = false;
         timer.PauseMode = PauseModeEnum.Inherit;
@@ -208,7 +208,7 @@ public class Enemy : Unit
     }
     public void defenseDebuffTimerConfig(Timer timer)
     {
-        GD.Print(timer.Name);
+        // GD.Print(timer.Name);
         timer.WaitTime = 4f;
         timer.OneShot = false;
         timer.PauseMode = PauseModeEnum.Inherit;
@@ -219,7 +219,7 @@ public class Enemy : Unit
 
     public void stunTimerTimeout()
     {
-        GD.Print("Stun ended");
+        // GD.Print("Stun ended");
         isStunned = false;
         attackTimer.Start();
 
@@ -259,7 +259,7 @@ public class Enemy : Unit
 
     public void defenseDebuffTimerTimeout()
     {
-        GD.Print("Defense debuff end");
+        // GD.Print("Defense debuff end");
         this.def = originalDefense;
 
     }
@@ -275,7 +275,7 @@ public class Enemy : Unit
 
     public void attackSpeedDebuffTimerTimeout()
     {
-        GD.Print("Attack speed debuff end");
+        // GD.Print("Attack speed debuff end");
         this.attackSpeed = originalAttackSpeed;
     }
 
@@ -289,15 +289,16 @@ public class Enemy : Unit
 
     public void attackSignal()
     {
-        GD.Print("[Enemy] Attack signal");
+        // GD.Print("[Enemy] Attack signal");
         Unit target = selectTarget();
         if (target != null)
         {
+            GD.Print(this.Name + " attacks " + target.Name);
             target.calculateDamage(damagePerAttack);
         }
         else
         {
-            GD.Print("Error, no target found");
+            // GD.Print("Error, no target found");
         }
         attackTimer.WaitTime = attackSpeed;
         attackTimer.Start();

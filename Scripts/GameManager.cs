@@ -135,12 +135,12 @@ public class GameManager : Node
                 } else
                 {
                     selectedMinion = (Minion)warrior;
-                GD.Print("Warrior Selected = " + warrior.Name);
+                // GD.Print("Warrior Selected = " + warrior.Name);
                 }
             }
             else
             {
-                GD.Print("Issue selecting Warrior");
+                // GD.Print("Issue selecting Warrior");
             }
 
         }
@@ -155,12 +155,12 @@ public class GameManager : Node
                 else
                 {
                     selectedMinion = (Minion)rogue;
-                    GD.Print("Rogue Selected = " + rogue.Name);
+                    // GD.Print("Rogue Selected = " + rogue.Name);
                 }
             }
             else
             {
-                GD.Print("Issue selecting Rogue");
+                // GD.Print("Issue selecting Rogue");
             }
         }
         else if (Input.IsActionJustPressed("Select_Monk"))
@@ -174,12 +174,12 @@ public class GameManager : Node
                 else
                 {
                     selectedMinion = (Minion)monk;
-                    GD.Print("Monk Selected = " + monk.Name);
+                    // GD.Print("Monk Selected = " + monk.Name);
                 }
             }
             else
             {
-                GD.Print("Issue selecting Monk");
+                // GD.Print("Issue selecting Monk");
             }
         }
         else if (Input.IsActionJustPressed("Ability_1"))
@@ -188,7 +188,7 @@ public class GameManager : Node
             Based on the selected unit, and the hovered enemy
             it should queue up A1
             */
-            GD.Print("Ability 1 Pressed");
+            // GD.Print("Ability 1 Pressed");
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_1);
@@ -196,18 +196,26 @@ public class GameManager : Node
                 {
                     selectedMinion.target = (Enemy)mouseTrackedNode;
                 }
+                if (selectedMinion.target is Portal)
+                {
+                    selectedMinion.setAction(NextAction.AUTO);
+                }
             }
 
         }
         else if (Input.IsActionJustPressed("Ability_2"))
         {
-            GD.Print("Ability 2 Pressed");
+            // GD.Print("Ability 2 Pressed");
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.ABILITY_2);
                 if (mouseTrackedNode != null && mouseTrackedNode is Enemy)
                 {
                     selectedMinion.target = (Enemy)mouseTrackedNode;
+                }
+                if (selectedMinion.target is Portal)
+                {
+                    selectedMinion.setAction(NextAction.AUTO);
                 }
             }
         }
@@ -217,7 +225,7 @@ public class GameManager : Node
             Based on the selected enemy, and selected unit, it should
             direct aggro toward that one
             */
-            GD.Print("Single Target Pressed");
+            // GD.Print("Single Target Pressed");
             if (selectedMinion != null)
             {
                 selectedMinion.setAction(NextAction.AUTO);
@@ -233,7 +241,7 @@ public class GameManager : Node
             Based on the selected enemy, it should
             direct all aggro toward that one
             */
-            GD.Print("Group Target Pressed");
+            // GD.Print("Group Target Pressed");
         }
         else if (Input.IsActionJustPressed("Pause"))
         {
@@ -241,18 +249,18 @@ public class GameManager : Node
             Should pause the game and all timers
             Should not be functional during upgrade time
             */
-            GD.Print("Pause Pressed");
+            // GD.Print("Pause Pressed");
             if (!isGamePaused && !isUpgradePromptUp)
             {
                 GetTree().Paused = true;
                 isGamePaused = true;
-                GD.Print("Paused");
+                // GD.Print("Paused");
             }
             else if (isGamePaused && !isUpgradePromptUp)
             {
                 GetTree().Paused = false;
                 isGamePaused = false;
-                GD.Print("Unpaused");
+                // GD.Print("Unpaused");
             }
         }
     }
@@ -268,10 +276,10 @@ public class GameManager : Node
     }
     public void mouseEntered(Node node)
     {
-        GD.Print("Mouse Entered " + node.Name);
+        // GD.Print("Mouse Entered " + node.Name);
         if (node is Control)
         {
-            GD.Print("Tracking node: " + node.Name);
+            // GD.Print("Tracking node: " + node.Name);
             mouseTrackedNode = (Control)node;
         }
 
@@ -279,12 +287,13 @@ public class GameManager : Node
 
     public void enemyDeathSignalRecieved(Enemy enemy)
     {
-        GD.Print("Enemy Death Signal Recieved for " + enemy.Name);
+        // GD.Print("Enemy Death Signal Recieved for " + enemy.Name);
         minionList.ForEach(m =>
         {
             if(m.target == enemy)
             {
                 m.target = automaticTarget(); 
+                m.setAction(NextAction.AUTO);
             }
         });
         enemy.QueueFree();
@@ -293,7 +302,7 @@ public class GameManager : Node
 
     public void portalDeathSignalRecieved()
     {
-        GD.Print("Portal Death Signal Recieved");
+        // GD.Print("Portal Death Signal Recieved");
         //pause game
         //display upgrades
         //allow selection
@@ -301,7 +310,7 @@ public class GameManager : Node
 
     public void respawnPortalSignalRecieved()
     {
-        GD.Print("Portal Signal Recieved");
+        // GD.Print("Portal Signal Recieved");
         //spawn new enemy
         //if all slots are full give a 1/5th HP heal
     }
@@ -323,10 +332,12 @@ public class GameManager : Node
         {
 
             minion.target = automaticTarget();
+            minion.setAction(NextAction.AUTO);
+            action = NextAction.AUTO;
 
         }
 
-        GD.Print("Attack received from " + minion.Name + " with action " + action);
+        // GD.Print("Attack received from " + minion.Name + " with action " + action);
         if (action == NextAction.ABILITY_1)
         {
 
@@ -338,6 +349,7 @@ public class GameManager : Node
         }
         else
         {
+            GD.Print(minion.Name + " attacks " + minion.target.Name);
             minion.target.calculateDamage(minion.damagePerAttack);
         }
     }
@@ -358,17 +370,17 @@ public class GameManager : Node
                         .FirstOrDefault();
         if (target != null)
         {
-            GD.Print("Automatic Target chosen: " + target.Name);
+            // GD.Print("Automatic Target chosen: " + target.Name);
             return target;
         }
         else if(portal != null && !portal.isDead && portal.currentHp > 0)
         {
-            GD.Print("No enemies found, targeting portal");
+            // GD.Print("No enemies found, targeting portal");
             return portal;
         }
         else
         {
-        GD.Print("No enemies found");
+        // GD.Print("No enemies found");
         return null;
         }
         

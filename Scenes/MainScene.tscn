@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=13 format=2]
 
 [ext_resource path="res://Scripts/GameManager.cs" type="Script" id=1]
 [ext_resource path="res://Scripts/Units/Friendly/Warrior.cs" type="Script" id=2]
@@ -8,6 +8,10 @@
 [ext_resource path="res://Scripts/Units/Friendly/Rouge.cs" type="Script" id=6]
 [ext_resource path="res://Scripts/Units/Friendly/Monk.cs" type="Script" id=7]
 [ext_resource path="res://Assets/Warrior.png" type="Texture" id=8]
+[ext_resource path="res://Assets/Rouge.png" type="Texture" id=9]
+[ext_resource path="res://Assets/Monk.png" type="Texture" id=10]
+[ext_resource path="res://Assets/Player.png" type="Texture" id=11]
+[ext_resource path="res://Assets/Enemy.png" type="Texture" id=12]
 
 [node name="Control" type="Control"]
 anchor_right = 1.0
@@ -94,10 +98,10 @@ margin_top = -37.0
 margin_right = 287.0
 margin_bottom = -23.0
 
-[node name="ColorRect" type="ColorRect" parent="Field/EnemyRow/EnemyTest1"]
+[node name="TextureRect" type="TextureRect" parent="Field/EnemyRow/EnemyTest1"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 1
+texture = ExtResource( 12 )
 
 [node name="EnemyTest2" type="Control" parent="Field/EnemyRow"]
 margin_left = 247.0
@@ -233,9 +237,10 @@ margin_right = 323.0
 margin_bottom = -27.0
 percent_visible = false
 
-[node name="ColorRect" type="ColorRect" parent="Field/MinionRow/RougeTest"]
+[node name="TextureRect" type="TextureRect" parent="Field/MinionRow/RougeTest"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+texture = ExtResource( 9 )
 
 [node name="MonkTest" type="Control" parent="Field/MinionRow"]
 margin_left = 658.0
@@ -258,9 +263,10 @@ margin_right = 323.0
 margin_bottom = -27.0
 percent_visible = false
 
-[node name="ColorRect" type="ColorRect" parent="Field/MinionRow/MonkTest"]
+[node name="TextureRect" type="TextureRect" parent="Field/MinionRow/MonkTest"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+texture = ExtResource( 10 )
 
 [node name="PlayerRow" type="HBoxContainer" parent="Field"]
 margin_top = 451.0
@@ -302,10 +308,11 @@ margin_right = 274.0
 margin_bottom = 59.0
 percent_visible = false
 
-[node name="ColorRect" type="ColorRect" parent="Field/PlayerRow/Player"]
+[node name="TextureRect" type="TextureRect" parent="Field/PlayerRow/Player"]
 show_behind_parent = true
 anchor_right = 1.0
 anchor_bottom = 1.0
+texture = ExtResource( 11 )
 
 [node name="Control2" type="Control" parent="Field/PlayerRow"]
 margin_left = 592.0

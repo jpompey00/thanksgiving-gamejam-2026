@@ -7,7 +7,7 @@ using System.Security.Permissions;
 public class Monk : Minion
 {
     private const double HP = 150;
-    private const float DAMAGE_PER_ATTACK = 10f;
+    private const float DAMAGE_PER_ATTACK = 5f;
     private const float ATTACK_SPEED = 3f;
     private const double DEF = 20;
     private const float HP_REGEN = 0f;

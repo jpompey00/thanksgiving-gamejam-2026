@@ -7,7 +7,7 @@ using System.Security.Permissions;
 public class Warrior : Minion
 {
     private const double HP = 150;
-    private const float DAMAGE_PER_ATTACK = 10f;
+    private const float DAMAGE_PER_ATTACK = 5f;
     private const float ATTACK_SPEED = 3f;
     private const double DEF = 20;
     private const float HP_REGEN = 0f;
@@ -48,6 +48,7 @@ public class Warrior : Minion
             {
                 w.selfHeal();
             }
+            GD.Print(w.Name + " uses damage ability on " + enemy.Name);
             enemy.calculateDamage(damage);
             minion.raiseThreat(40);
             minion.isAbility1OnCooldown = true;
@@ -92,7 +93,7 @@ public class Warrior : Minion
     public void selfHeal()
     {
         currentHp += 10;
-        GD.Print("Self Heal inflicted by Ability");
+        // GD.Print("Self Heal inflicted by Ability");
     }
 
 }

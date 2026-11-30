@@ -6,7 +6,7 @@ public class DefenseEnemy : Enemy
 {
     // Declare member variables here. Examples:
     private const double HP = 45;
-    private const float DAMAGE_PER_ATTACK = 4f;
+    private const float DAMAGE_PER_ATTACK = 2f;
     private const float ATTACK_SPEED = 4.5f;
     private const float DEF = 30f;
 

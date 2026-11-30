@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class AttackSpeedEnemy : Enemy
 {
     private const double HP = 30;
-    private const float DAMAGE_PER_ATTACK = 4f;
+    private const float DAMAGE_PER_ATTACK = 2f;
     private const float ATTACK_SPEED = 2.5f;
     private const float DEF = 5f;
 
