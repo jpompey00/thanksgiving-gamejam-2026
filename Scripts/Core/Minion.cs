@@ -80,6 +80,10 @@ public class Minion : Unit, IMinion, IFriendly
         {
             healthBar.Value = currentHp;
         }
+        if (threat > 0)
+        {
+            threat = Math.Max(threat - threatDecayRate * delta, 0);
+        }
         if (currentHp <= 0 && !isDead)
         {
             hasDied();
@@ -186,6 +190,8 @@ public class Minion : Unit, IMinion, IFriendly
 
     public void hasDied()
     {
+        isDead = true;
+        threat = 0;
         attackTimer.Stop();
     }
 }

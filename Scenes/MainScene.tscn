@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=9 format=2]
 
 [ext_resource path="res://Scripts/GameManager.cs" type="Script" id=1]
 [ext_resource path="res://Scripts/Units/Friendly/Warrior.cs" type="Script" id=2]
@@ -7,6 +7,7 @@
 [ext_resource path="res://Scripts/Units/Enemy/Portal.cs" type="Script" id=5]
 [ext_resource path="res://Scripts/Units/Friendly/Rouge.cs" type="Script" id=6]
 [ext_resource path="res://Scripts/Units/Friendly/Monk.cs" type="Script" id=7]
+[ext_resource path="res://Assets/Warrior.png" type="Texture" id=8]
 
 [node name="Control" type="Control"]
 anchor_right = 1.0
@@ -206,9 +207,10 @@ margin_right = 323.0
 margin_bottom = -27.0
 percent_visible = false
 
-[node name="ColorRect" type="TextureRect" parent="Field/MinionRow/WarriorTest1"]
+[node name="TextureRect" type="TextureRect" parent="Field/MinionRow/WarriorTest1"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+texture = ExtResource( 8 )
 
 [node name="RougeTest" type="Control" parent="Field/MinionRow"]
 margin_left = 329.0

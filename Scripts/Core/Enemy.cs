@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Data.Odbc;
 
 
@@ -55,9 +56,89 @@ public class Enemy : Unit
         
     }
 
+    //shared setup for attacking enemies, Portal overrides these
     public override void _Ready()
     {
-        
+        addTargets("/root/Control/Field/MinionRow");
+        addTargets("/root/Control/Field/PlayerRow");
+
+        attackIntervalBar = GetNode<ProgressBar>("Hit Timer");
+        healthBar = GetNode<ProgressBar>("Hp Bar");
+        timerSetup();
+
+        attackIntervalBar.MaxValue = attackTimer.WaitTime;
+        healthBar.MaxValue = hp;
+    }
+
+    public override void _Process(float delta)
+    {
+        if (attackIntervalBar != null && attackTimer != null)
+        {
+            attackIntervalBar.Value = attackTimer.TimeLeft;
+        }
+        if (healthBar != null && currentHp > 0)
+        {
+            healthBar.Value = currentHp;
+        }
+        else
+        {
+            healthBar.Value = 0;
+        }
+
+        if (healthBar.Value == 0 && !isDead)
+        {
+            sendDeathSignal(this);
+        }
+    }
+
+    public void timerSetup()
+    {
+        attackTimer = new Timer();
+        timerConfig(attackTimer, this);
+        attackTimer.OneShot = true;
+        attackTimer.Connect("timeout", this, nameof(attackSignal));
+
+        dotTimer = new Timer();
+        this.dotTimerConfig(dotTimer);
+
+        defenseDebuffTimer = new Timer();
+        this.defenseDebuffTimerConfig(defenseDebuffTimer);
+
+        attackSpeedDebuffTimer = new Timer();
+        this.attackSpeedDebuffTimerConfig(attackSpeedDebuffTimer);
+
+        AddChild(attackTimer);
+        AddChild(dotTimer);
+        AddChild(attackSpeedDebuffTimer);
+        AddChild(defenseDebuffTimer);
+    }
+
+    private void addTargets(string rowPath)
+    {
+        foreach (Node child in GetNode<Node>(rowPath).GetChildren())
+        {
+            if (child is IFriendly)
+            {
+                targetPriority.Add((IFriendly)child);
+            }
+        }
+    }
+
+    //living minion with the highest threat, ties follow targetIndex order of positions.
+    //falls back to the player if no minion is alive
+    protected Unit selectTarget()
+    {
+        IFriendly target = targetPriority
+            .Where(x => !x.isPlayer && x is Unit unit && !unit.isDead && unit.currentHp > 0)
+            .OrderByDescending(x => x.threat)
+            .ThenBy(x => targetIndex.IndexOf(x.position))
+            .FirstOrDefault();
+
+        if (target == null)
+        {
+            target = targetPriority.FirstOrDefault(x => x.isPlayer);
+        }
+        return target as Unit;
     }
     //doesn't need a signal since the player units will be in the scene always.
     protected void attackUnit(List<Unit> Units)
@@ -206,17 +287,17 @@ public class Enemy : Unit
 
 
 
-      public void attackSignal()
+    public void attackSignal()
     {
         GD.Print("[Enemy] Attack signal");
-        if(targetPriority[0] is Unit)
+        Unit target = selectTarget();
+        if (target != null)
         {
-            Unit unit = (Unit)targetPriority[0];
-            unit.calculateDamage(damagePerAttack);
+            target.calculateDamage(damagePerAttack);
         }
         else
         {
-            GD.Print("Error, Target is not of type Unit");
+            GD.Print("Error, no target found");
         }
         attackTimer.WaitTime = attackSpeed;
         attackTimer.Start();

@@ -32,7 +32,7 @@ public class Player : Unit, IFriendly
     {
         this.threat = -3;
         this.threatDecayRate = 0;
-        this.position = 3;
+        this.position = 4;
         this.isAlive = true;
         this.isPlayer = true;
         this.reviveCooldown = 4;
