@@ -1,0 +1,7 @@
+[gd_scene format=2]
+
+[node name="AlimentTexture" type="TextureRect"]
+margin_right = 17.0
+margin_bottom = 18.0
+rect_min_size = Vector2( 17, 18 )
+expand = true

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene load_steps=12 format=2]
 
 [ext_resource path="res://Assets/Enemy.png" type="Texture" id=1]
 [ext_resource path="res://Scripts/Units/Enemy/DefenseEnemy.cs" type="Script" id=2]
@@ -6,6 +6,19 @@
 [ext_resource path="res://Assets/Buffs/Def_Up.png" type="Texture" id=4]
 [ext_resource path="res://Assets/Bars/meter_ring128_health_8of8.png" type="Texture" id=5]
 [ext_resource path="res://Assets/Bars/meter_ring128_mana_8of8.png" type="Texture" id=6]
+[ext_resource path="res://Scenes/StatusAliments/StunTexture.tscn" type="PackedScene" id=7]
+[ext_resource path="res://Scenes/StatusAliments/PoisionTexture.tscn" type="PackedScene" id=8]
+[ext_resource path="res://Scenes/StatusAliments/DefDownTexture.tscn" type="PackedScene" id=9]
+[ext_resource path="res://Scenes/StatusAliments/AttackSpeedTexture.tscn" type="PackedScene" id=10]
+
+[sub_resource type="StyleBoxFlat" id=1]
+draw_center = false
+border_width_left = 15
+border_width_top = 15
+border_width_right = 15
+border_width_bottom = 15
+border_color = Color( 1, 0.309804, 0.309804, 0.839216 )
+border_blend = true
 
 [node name="Enemy" type="Control"]
 margin_right = 243.0
@@ -41,6 +54,30 @@ texture_under = ExtResource( 3 )
 texture_progress = ExtResource( 6 )
 fill_mode = 4
 
+[node name="Panel" type="Panel" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+custom_styles/panel = SubResource( 1 )
+
+[node name="Current Status" type="VBoxContainer" parent="."]
+margin_left = 190.0
+margin_top = 5.0
+margin_right = 207.0
+margin_bottom = 89.0
+
+[node name="AttackSpeed" parent="Current Status" instance=ExtResource( 10 )]
+visible = false
+
+[node name="Def" parent="Current Status" instance=ExtResource( 9 )]
+visible = false
+
+[node name="Posion" parent="Current Status" instance=ExtResource( 8 )]
+visible = false
+
+[node name="Stun" parent="Current Status" instance=ExtResource( 7 )]
+visible = false
+
 [node name="Modifier Container" type="VBoxContainer" parent="."]
 margin_left = 15.0
 margin_top = 72.0
@@ -66,3 +103,9 @@ margin_top = 6.0
 margin_right = 230.0
 margin_bottom = 24.0
 texture = ExtResource( 4 )
+
+[node name="MinonTargetContainer" type="HBoxContainer" parent="."]
+margin_left = 165.0
+margin_top = 88.0
+margin_right = 228.0
+margin_bottom = 106.0

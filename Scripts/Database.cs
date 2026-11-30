@@ -62,4 +62,116 @@ public static class Database
         EnemyAttackIncreaseLevel2
     };
 
+    //friendly upgrades, general ones work on any minion
+    public static readonly List<Modifier> FriendlyModifiers = new List<Modifier>
+    {
+        new Modifier(unit =>
+        {
+            if (unit is Minion m)
+            {
+                m.hp += 25;
+            }
+        }, "+25 max HP", "res://Assets/CardIcons/heal-icon-1.png", "Vitality"),
+        new Modifier(unit =>
+        {
+            if (unit is Minion m)
+            {
+                m.damagePerAttack += 2;
+            }
+        }, "+2 attack damage", "res://Assets/CardIcons/attack-icon-2.png", "Sharpen"),
+        new Modifier(unit =>
+        {
+            if (unit is Minion m)
+            {
+                m.attackSpeed *= 0.9f;
+            }
+        }, "Attack interval 10% shorter", "res://Assets/CardIcons/haste-icon-1.png", "Haste"),
+        new Modifier(unit =>
+        {
+            if (unit is Minion m)
+            {
+                m.def += 8;
+            }
+        }, "+8 defense", "res://Assets/CardIcons/defense-icon-1.png", "Iron Skin"),
+        new Modifier(unit =>
+        {
+            if (unit is Minion m)
+            {
+                m.ability1CooldownTimer.WaitTime *= 0.85f;
+                m.ability2CooldownTimer.WaitTime *= 0.85f;
+            }
+        }, "Ability cooldowns 15% shorter", "res://Assets/CardIcons/cooldown-icon-1.png", "Focus"),
+        new Modifier(unit =>
+        {
+            if (unit is Warrior w)
+            {
+                w.abilityMultiplier += 0.5;
+            }
+        }, "Warrior damage ability hits harder", "res://Assets/CardIcons/attack-icon-1.png", "Heavy Blow") { targetType = typeof(Warrior) },
+        new Modifier(unit =>
+        {
+            if (unit is Warrior w)
+            {
+                w.stunDuration += 1f;
+            }
+        }, "Warrior stun lasts 1 second longer", "res://Assets/CardIcons/stun-icon-1.png", "Concussion") { targetType = typeof(Warrior) },
+        new Modifier(unit =>
+        {
+            if (unit is Warrior w)
+            {
+                w.selfDamageAmount = Math.Max(w.selfDamageAmount - 3, 0);
+            }
+        }, "Warrior takes 3 less self damage", "res://Assets/CardIcons/defense-icon-1.png", "Reckless Vigor") { targetType = typeof(Warrior) },
+        new Modifier(unit =>
+        {
+            if (unit is Warrior w)
+            {
+                w.selfHealAmount += 5;
+            }
+        }, "Warrior heals 5 more on a killing blow", "res://Assets/CardIcons/attack-icon-1.png", "Bloodthirst") { targetType = typeof(Warrior) },
+        new Modifier(unit =>
+        {
+            if (unit is Rouge r)
+            {
+                r.dotDamage += 1f;
+            }
+        }, "Rogue poison deals 1 more damage", "res://Assets/CardIcons/poision-icon-1.png", "Potent Venom") { targetType = typeof(Rouge) },
+        new Modifier(unit =>
+        {
+            if (unit is Rouge r)
+            {
+                r.dotCount += 2f;
+            }
+        }, "Rogue poison ticks 2 more times", "res://Assets/CardIcons/poision-icon-2.png", "Lingering Venom") { targetType = typeof(Rouge) },
+        new Modifier(unit =>
+        {
+            if (unit is Rouge r)
+            {
+                r.defenseShredAmount = Math.Max(r.defenseShredAmount - 0.05f, 0f);
+            }
+        }, "Rogue removes more enemy defense", "res://Assets/CardIcons/defense-icon-1.png", "Armor Breaker") { targetType = typeof(Rouge) },
+        new Modifier(unit =>
+        {
+            if (unit is Monk m)
+            {
+                m.healAmount += 10;
+            }
+        }, "Monk heals 10 more", "res://Assets/CardIcons/heal-icon-2.png", "Greater Mending") { targetType = typeof(Monk) },
+        new Modifier(unit =>
+        {
+            if (unit is Monk m)
+            {
+                m.attackSpeedShredAmount += 0.1f;
+            }
+        }, "Monk slows enemy attacks more", "res://Assets/CardIcons/cooldown-icon-2.png", "Pressure Point") { targetType = typeof(Monk) },
+        new Modifier(unit =>
+        {
+            if (unit is Player p)
+            {
+                p.hp += 25;
+                p.currentHp += 25;
+            }
+        }, "Player gains 25 max HP and heals 25", "res://Assets/CardIcons/heal-icon-1.png", "Fortify") { targetType = typeof(Player) }
+    };
+
 }

@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://Assets/TargetIcons/RougeTarget.png" type="Texture" id=1]
+
+[node name="RougeTarget" type="TextureRect"]
+margin_right = 17.0
+margin_bottom = 18.0
+rect_min_size = Vector2( 17, 18 )
+texture = ExtResource( 1 )
+expand = true

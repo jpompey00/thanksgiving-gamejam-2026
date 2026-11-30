@@ -46,13 +46,14 @@ public class Player : Unit, IFriendly
         reviveProgressBar.MaxValue = reviveCooldown;
         healthBar.MaxValue = currentHp;
         reviveTimerConfig(reviveCooldownTimer, this);
+        AddChild(reviveCooldownTimer);
     }
 
     public override void _Process(float delta)
     {
         
         healthBar.Value = currentHp;
-        reviveProgressBar.Value = reviveCooldownTimer.WaitTime;
+        reviveProgressBar.Value = reviveCooldownTimer.TimeLeft;
         if(currentHp <= 0 && !isDead)
         {
             emitGameOverSignal();
@@ -70,6 +71,12 @@ public class Player : Unit, IFriendly
     {
         reviveCooldownTimer.Stop();
         canRevive = true;
+    }
+
+    //applies changed stats to the health bar after an upgrade
+    public void refreshStats()
+    {
+        healthBar.MaxValue = hp;
     }
 
     public void reviveTimerConfig (Timer timer, Player p)

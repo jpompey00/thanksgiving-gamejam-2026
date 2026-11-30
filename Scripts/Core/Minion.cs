@@ -29,7 +29,23 @@ public class Minion : Unit, IMinion, IFriendly
 
     public NextAction nextAction { get; set; }
 
-    public Enemy target { get; set; }
+    //setting the target also moves this minion's target icon
+    public Enemy target
+    {
+        get { return currentTarget; }
+        set
+        {
+            if (currentTarget == value)
+            {
+                return;
+            }
+            currentTarget = value;
+            updateTargetIcon();
+        }
+    }
+    private Enemy currentTarget;
+    private Control targetIcon;
+    private bool isSelected;
 
     [Signal]
     public delegate void emitAttackSignal(NextAction action, Minion minion);
@@ -185,6 +201,8 @@ public class Minion : Unit, IMinion, IFriendly
             currentHp = hp / 50;
             isDead = false;
             attackTimer.Start();
+            setTargetIconVisible(true);
+            updateSelectionPanel();
         }
     }
 
@@ -210,10 +228,78 @@ public class Minion : Unit, IMinion, IFriendly
         isAbility2OnCooldown = false;
     }
 
+    //applies changed stats to the attack timer and bars after an upgrade
+    public void refreshStats()
+    {
+        attackTimer.WaitTime = attackSpeed;
+        attackIntervalBar.MaxValue = attackSpeed;
+        healthBar.MaxValue = hp;
+    }
+
     public void hasDied()
     {
         isDead = true;
         threat = 0;
         attackTimer.Stop();
+        setTargetIconVisible(false);
+        updateSelectionPanel();
+    }
+
+    public void setSelected(bool selected)
+    {
+        isSelected = selected;
+        updateSelectionPanel();
+    }
+
+    //the panel only shows on a selected, living minion
+    private void updateSelectionPanel()
+    {
+        Panel panel = GetNodeOrNull<Panel>("Panel");
+        if (panel != null)
+        {
+            panel.Visible = isSelected && !isDead;
+        }
+    }
+
+    private void updateTargetIcon()
+    {
+        //the old icon is already gone if its enemy was freed
+        if (targetIcon != null && IsInstanceValid(targetIcon))
+        {
+            targetIcon.GetParent()?.RemoveChild(targetIcon);
+            targetIcon.QueueFree();
+        }
+        targetIcon = null;
+
+        HBoxContainer container = currentTarget?.GetNodeOrNull<HBoxContainer>("MinonTargetContainer");
+        if (container == null)
+        {
+            return;
+        }
+
+        PackedScene iconScene = GD.Load<PackedScene>($"res://Scenes/TargetScenes/{GetType().Name}Target.tscn");
+        targetIcon = (Control)iconScene.Instance();
+        targetIcon.MouseFilter = MouseFilterEnum.Ignore;
+        targetIcon.Visible = !isDead;
+        targetIcon.SetMeta("position", position);
+        container.AddChild(targetIcon);
+
+        //keeps the icons in position order
+        foreach (Node icon in container.GetChildren())
+        {
+            if (icon.HasMeta("position") && Convert.ToInt32(icon.GetMeta("position")) > position)
+            {
+                container.MoveChild(targetIcon, icon.GetIndex());
+                break;
+            }
+        }
+    }
+
+    private void setTargetIconVisible(bool visible)
+    {
+        if (targetIcon != null && IsInstanceValid(targetIcon))
+        {
+            targetIcon.Visible = visible;
+        }
     }
 }

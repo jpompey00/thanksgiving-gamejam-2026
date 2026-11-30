@@ -17,6 +17,11 @@ public class Warrior : Minion
     private const int POSITION = 1;
     private const bool IS_PLAYER = false;
 
+    public double abilityMultiplier = 3.0;
+    public float stunDuration = 4f;
+    public double selfDamageAmount = 10;
+    public double selfHealAmount = 10;
+
 
     public Warrior()
     : base(HP, DAMAGE_PER_ATTACK,
@@ -39,7 +44,7 @@ public class Warrior : Minion
         if (enemy != null && minion != null && minion is Warrior)
         {
             Warrior w = (Warrior)minion;
-            double damage = w.damagePerAttack * 3.0 * (100 + enemy.def) / (100 + enemy.def * 0.5);
+            double damage = w.damagePerAttack * w.abilityMultiplier * (100 + enemy.def) / (100 + enemy.def * 0.5);
             if (enemy.currentHp - enemy.calculateDamageNoEffect(damage) > 0)
             {
                 w.selfDamage();
@@ -58,7 +63,7 @@ public class Warrior : Minion
     static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
     {
         //start a pause timer on the game manager, which pauses the enemy's attack
-        enemy.stunTimerStart(4f);
+        enemy.stunTimerStart(((Warrior)minion).stunDuration);
         minion.raiseThreat(100);
         minion.isAbility2OnCooldown = true;
         minion.startAbilityTimer(minion.ability2CooldownTimer);
@@ -85,13 +90,13 @@ public class Warrior : Minion
     //edit numbers
     public void selfDamage()
     {
-        currentHp -= 10;
+        currentHp -= selfDamageAmount;
         GD.Print("Self Damage inflicted by Ability");
     }
 
     public void selfHeal()
     {
-        currentHp += 10;
+        currentHp += selfHealAmount;
         // GD.Print("Self Heal inflicted by Ability");
     }
 

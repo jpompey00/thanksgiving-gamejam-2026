@@ -32,6 +32,7 @@ public class Enemy : Unit
     protected HBoxContainer buffContainer;
     protected HBoxContainer debuffContainer;
     private const int MAX_BUFF_ICONS = 4;
+    private Panel hoverPanel;
 
 
     
@@ -72,6 +73,7 @@ public class Enemy : Unit
 
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
         healthBar.MaxValue = hp;
+        hoverPanelSetup();
     }
 
     public override void _Process(float delta)
@@ -115,6 +117,24 @@ public class Enemy : Unit
         AddChild(dotTimer);
         AddChild(attackSpeedDebuffTimer);
         AddChild(defenseDebuffTimer);
+    }
+
+    private void hoverPanelSetup()
+    {
+        hoverPanel = GetNodeOrNull<Panel>("Panel");
+        if (hoverPanel == null)
+        {
+            return;
+        }
+        //the panel covers the enemy, so it can't take the mouse from it
+        hoverPanel.MouseFilter = MouseFilterEnum.Ignore;
+        Connect("mouse_entered", this, nameof(setHoverPanelVisible), new Godot.Collections.Array() { true });
+        Connect("mouse_exited", this, nameof(setHoverPanelVisible), new Godot.Collections.Array() { false });
+    }
+
+    public void setHoverPanelVisible(bool visible)
+    {
+        hoverPanel.Visible = visible;
     }
 
     private void addTargets(string rowPath)
@@ -178,6 +198,7 @@ public class Enemy : Unit
         attackTimer.Stop();
         stunTimer.Start();
         isStunned = true;
+        setStatusVisible("Stun", true);
     }
 
 
@@ -225,6 +246,7 @@ public class Enemy : Unit
     {
         // GD.Print("Stun ended");
         isStunned = false;
+        setStatusVisible("Stun", false);
         attackTimer.Start();
 
     }
@@ -240,6 +262,7 @@ public class Enemy : Unit
         }
         dotStregnth = strength;
         dotTimer.Start();
+        setStatusVisible("Posion", true);
     }
     public void dotTimerTimeout()
     {
@@ -249,6 +272,7 @@ public class Enemy : Unit
         if(dotCounter <= 0)
         {
             dotTimer.Stop();
+            setStatusVisible("Posion", false);
         }
     }
 
@@ -258,6 +282,7 @@ public class Enemy : Unit
         this.def = (float) originalDefense * amount;
         defenseDebuffTimer.WaitTime = time;
         defenseDebuffTimer.Start();
+        setStatusVisible("Def", true);
 
     }
 
@@ -265,6 +290,7 @@ public class Enemy : Unit
     {
         // GD.Print("Defense debuff end");
         this.def = originalDefense;
+        setStatusVisible("Def", false);
 
     }
 
@@ -275,12 +301,24 @@ public class Enemy : Unit
         this.attackSpeed = originalAttackSpeed + debuffAmt;
         attackSpeedDebuffTimer.WaitTime = time;
         attackSpeedDebuffTimer.Start();
+        setStatusVisible("AttackSpeed", true);
     }
 
     public void attackSpeedDebuffTimerTimeout()
     {
         // GD.Print("Attack speed debuff end");
         this.attackSpeed = originalAttackSpeed;
+        setStatusVisible("AttackSpeed", false);
+    }
+
+    //shows or hides an ailment icon, names match the nodes under "Current Status"
+    private void setStatusVisible(string status, bool visible)
+    {
+        Control icon = GetNodeOrNull<Control>("Current Status/" + status);
+        if (icon != null)
+        {
+            icon.Visible = visible;
+        }
     }
 
     //run before the enemy is added to the scene, so timers and bars use the new stats
@@ -327,6 +365,7 @@ public class Enemy : Unit
         if (target != null)
         {
             GD.Print(this.Name + " attacks " + target.Name);
+            thrust();
             target.calculateDamage(damagePerAttack);
         }
         else

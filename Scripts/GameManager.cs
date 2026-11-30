@@ -28,6 +28,13 @@ public class GameManager : Node
     bool isGamePaused = false;
     bool isUpgradePromptUp = false;
     bool isGameOver = false;
+    CanvasLayer upgradeMenu;
+
+    //static so it survives the scene reload on restart
+    static bool hasSeenStartScreen = false;
+    CanvasLayer startScreen;
+    int startPage = 0;
+    readonly string[] startPages = { "res://Assets/Title-1.png", "res://Assets/Title-2.png" };
 
     const double RESPAWN_HEAL_PERCENT = 0.2;
     List<PackedScene> enemyScenes = new List<PackedScene>();
@@ -110,7 +117,12 @@ public class GameManager : Node
             }
         }
 
-        selectedMinion = warrior;
+        selectMinion(warrior);
+
+        if (!hasSeenStartScreen)
+        {
+            showStartScreen();
+        }
     }
 
 
@@ -129,6 +141,16 @@ public class GameManager : Node
     //input function
     public void inputManager()
     {
+        if (startScreen != null)
+        {
+            //only space is read on the start screen, Pause is bound to space
+            if (Input.IsActionJustPressed("Pause"))
+            {
+                advanceStartScreen();
+            }
+            return;
+        }
+
         if (isGameOver)
         {
             //only restart is allowed after game over, Pause is bound to space
@@ -137,6 +159,12 @@ public class GameManager : Node
                 GetTree().Paused = false;
                 GetTree().ReloadCurrentScene();
             }
+            return;
+        }
+
+        if (isUpgradePromptUp)
+        {
+            //gameplay input is ignored while choosing an upgrade
             return;
         }
 
@@ -151,10 +179,14 @@ public class GameManager : Node
             {
                 if (warrior.isDead)
                 {
-                    warrior.revive();
+                    if (player.canRevive)
+                    {
+                        warrior.revive();
+                        player.startReviveTimer();
+                    }
                 } else
                 {
-                    selectedMinion = (Minion)warrior;
+                    selectMinion(warrior);
                 // GD.Print("Warrior Selected = " + warrior.Name);
                 }
             }
@@ -170,11 +202,15 @@ public class GameManager : Node
             {
                 if (rogue.isDead)
                 {
-                    rogue.revive();
+                    if (player.canRevive)
+                    {
+                        rogue.revive();
+                        player.startReviveTimer();
+                    }
                 }
                 else
                 {
-                    selectedMinion = (Minion)rogue;
+                    selectMinion(rogue);
                     // GD.Print("Rogue Selected = " + rogue.Name);
                 }
             }
@@ -189,11 +225,15 @@ public class GameManager : Node
             {
                 if (monk.isDead)
                 {
-                    monk.revive();
+                    if (player.canRevive)
+                    {
+                        monk.revive();
+                        player.startReviveTimer();
+                    }
                 }
                 else
                 {
-                    selectedMinion = (Minion)monk;
+                    selectMinion(monk);
                     // GD.Print("Monk Selected = " + monk.Name);
                 }
             }
@@ -289,6 +329,42 @@ public class GameManager : Node
 
 
 
+    private void selectMinion(Minion minion)
+    {
+        selectedMinion?.setSelected(false);
+        selectedMinion = minion;
+        selectedMinion?.setSelected(true);
+    }
+
+    private void showStartScreen()
+    {
+        GetTree().Paused = true;
+        PackedScene startScene = GD.Load<PackedScene>("res://Scenes/StartScreen.tscn");
+        startScreen = (CanvasLayer)startScene.Instance();
+        AddChild(startScreen);
+        showStartPage();
+    }
+
+    private void showStartPage()
+    {
+        startScreen.GetNode<TextureRect>("Title").Texture = GD.Load<Texture>(startPages[startPage]);
+    }
+
+    private void advanceStartScreen()
+    {
+        startPage++;
+        if (startPage < startPages.Length)
+        {
+            showStartPage();
+            return;
+        }
+
+        hasSeenStartScreen = true;
+        startScreen.QueueFree();
+        startScreen = null;
+        GetTree().Paused = false;
+    }
+
     //signals
     public void eventRecieved(InputEvent e)
     {
@@ -329,10 +405,64 @@ public class GameManager : Node
         // GD.Print("Portal Death Signal Recieved");
         portal.respawnTimer.Stop();
         //deferred so the portal finishes dying before it gets reset
-        CallDeferred(nameof(startNextLevel));
-        //pause game
-        //display upgrades
-        //allow selection
+        CallDeferred(nameof(showUpgradeMenu));
+    }
+
+    //pauses the game and offers an upgrade on each card
+    public void showUpgradeMenu()
+    {
+        if (isGameOver)
+        {
+            return;
+        }
+
+        isUpgradePromptUp = true;
+        GetTree().Paused = true;
+        PackedScene menuScene = GD.Load<PackedScene>("res://Scenes/UpgradeMenu.tscn");
+        upgradeMenu = (CanvasLayer)menuScene.Instance();
+        AddChild(upgradeMenu);
+
+        List<Unit> friendlies = minionList.Cast<Unit>().ToList();
+        friendlies.Add(player);
+        //shuffled so the cards never show the same upgrade twice
+        List<Modifier> choices = Database.FriendlyModifiers.OrderBy(x => random.Next()).ToList();
+        int index = 0;
+
+        foreach (Node child in upgradeMenu.GetNode("Control/Card Container").GetChildren())
+        {
+            if (child is UpgradeCard card)
+            {
+                Modifier modifier = choices[index++];
+                List<Unit> targets = friendlies.Where(x => modifier.targetType.IsInstanceOfType(x)).ToList();
+                card.modifier = modifier;
+                card.target = targets[random.Next(targets.Count)];
+                card.setModifier();
+                card.Connect("pressed", this, nameof(upgradeChosen), new Godot.Collections.Array() { card });
+            }
+        }
+    }
+
+    public void upgradeChosen(UpgradeCard card)
+    {
+        if (!isUpgradePromptUp)
+        {
+            return;
+        }
+        isUpgradePromptUp = false;
+
+        card.modifier.modifierEffect(card.target);
+        if (card.target is Minion minion)
+        {
+            minion.refreshStats();
+        }
+        else if (card.target is Player p)
+        {
+            p.refreshStats();
+        }
+
+        upgradeMenu.QueueFree();
+        GetTree().Paused = false;
+        startNextLevel();
     }
 
     public void startNextLevel()
@@ -470,6 +600,11 @@ public class GameManager : Node
             minion.setAction(NextAction.AUTO);
             action = NextAction.AUTO;
 
+        }
+
+        if (minion.target != null)
+        {
+            minion.thrust();
         }
 
         // GD.Print("Attack received from " + minion.Name + " with action " + action);

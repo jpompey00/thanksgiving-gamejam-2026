@@ -17,7 +17,7 @@ public class Monk : Minion
     private const int POSITION = 3;
     private const bool IS_PLAYER = false;
 
-    private double healAmount = 30;
+    public double healAmount = 30;
      public float attackSpeedShredAmount = .3f;
 
     public float attackSpeedShredTime = 5f;
