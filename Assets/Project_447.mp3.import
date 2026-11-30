@@ -1,0 +1,15 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+path="res://.import/Project_447.mp3-f6309f61f1163cb91acb9750569aa3f6.mp3str"
+
+[deps]
+
+source_file="res://Assets/Project_447.mp3"
+dest_files=[ "res://.import/Project_447.mp3-f6309f61f1163cb91acb9750569aa3f6.mp3str" ]
+
+[params]
+
+loop=true
+loop_offset=0

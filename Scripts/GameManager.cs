@@ -27,26 +27,31 @@ public class GameManager : Node
 
     bool isGamePaused = false;
     bool isUpgradePromptUp = false;
+    bool isGameOver = false;
+
+    const double RESPAWN_HEAL_PERCENT = 0.2;
+    List<PackedScene> enemyScenes = new List<PackedScene>();
+    //blank placeholders holding the position of dead enemies
+    List<Control> emptySlots = new List<Control>();
+    Random random = new Random();
 
 
 
     public override void _Ready()
     {
+        enemyScenes.Add(GD.Load<PackedScene>("res://Scenes/EnemyScenes/Enemy.tscn"));
+        enemyScenes.Add(GD.Load<PackedScene>("res://Scenes/EnemyScenes/AttackEnemy.tscn"));
+        enemyScenes.Add(GD.Load<PackedScene>("res://Scenes/EnemyScenes/AttackSpeedEnemy.tscn"));
+        enemyScenes.Add(GD.Load<PackedScene>("res://Scenes/EnemyScenes/DefenseEnemy.tscn"));
+
         Godot.Collections.Array enemyArr = GetNode("/root/Control/Field/EnemyRow").GetChildren();
 
 
         foreach (var enemy in enemyArr)
         {
-            if (enemy is Enemy && enemy is Control)
+            if (enemy is Enemy)
             {
-                Enemy e = (Enemy)enemy;
-                e.Connect("emitDeathSignal", this, nameof(enemyDeathSignalRecieved));
-
-                enemyList.Add(e);
-                Control enemyControl = (Control)enemy;
-                enemyControl.Connect("gui_input", this, nameof(eventRecieved));
-                enemyControl.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array() { enemyControl });
-
+                registerEnemy((Enemy)enemy);
             }
         }
 
@@ -88,7 +93,7 @@ public class GameManager : Node
         }
 
         
-        Godot.Collections.Array playerRowArr = GetNode("/root/Control/Field/PortalRow").GetChildren();
+        Godot.Collections.Array playerRowArr = GetNode("/root/Control/Field/PlayerRow").GetChildren();
         foreach (var playerControl in playerRowArr)
         {
             if (playerControl is Player)
@@ -120,6 +125,17 @@ public class GameManager : Node
     //input function
     public void inputManager()
     {
+        if (isGameOver)
+        {
+            //only restart is allowed after game over, Pause is bound to space
+            if (Input.IsActionJustPressed("Pause"))
+            {
+                GetTree().Paused = false;
+                GetTree().ReloadCurrentScene();
+            }
+            return;
+        }
+
         if (Input.IsActionJustPressed("Select_Warrior"))
         {
             /*
@@ -288,6 +304,11 @@ public class GameManager : Node
     public void enemyDeathSignalRecieved(Enemy enemy)
     {
         // GD.Print("Enemy Death Signal Recieved for " + enemy.Name);
+        enemyList.Remove(enemy);
+        if (mouseTrackedNode == enemy)
+        {
+            mouseTrackedNode = null;
+        }
         minionList.ForEach(m =>
         {
             if(m.target == enemy)
@@ -296,13 +317,13 @@ public class GameManager : Node
                 m.setAction(NextAction.AUTO);
             }
         });
-        enemy.QueueFree();
-
+        replaceWithSlot(enemy);
     }
 
     public void portalDeathSignalRecieved()
     {
         // GD.Print("Portal Death Signal Recieved");
+        portal.respawnTimer.Stop();
         //pause game
         //display upgrades
         //allow selection
@@ -311,8 +332,79 @@ public class GameManager : Node
     public void respawnPortalSignalRecieved()
     {
         // GD.Print("Portal Signal Recieved");
-        //spawn new enemy
-        //if all slots are full give a 1/5th HP heal
+        if (portal.isDead || portal.currentHp <= 0)
+        {
+            return;
+        }
+
+        if (emptySlots.Count > 0)
+        {
+            spawnEnemy();
+        }
+        else
+        {
+            //all slots are full, heal the enemies and the portal
+            enemyList.ForEach(e => healEnemy(e));
+            healEnemy(portal);
+        }
+    }
+
+    private void registerEnemy(Enemy enemy)
+    {
+        enemy.Connect("emitDeathSignal", this, nameof(enemyDeathSignalRecieved));
+        enemy.Connect("gui_input", this, nameof(eventRecieved));
+        enemy.Connect("mouse_entered", this, nameof(mouseEntered), new Godot.Collections.Array() { enemy });
+        enemyList.Add(enemy);
+    }
+
+    //swaps a dead enemy for a blank control so the row doesn't shift
+    private void replaceWithSlot(Enemy enemy)
+    {
+        Control slot = new Control();
+        slot.RectMinSize = enemy.RectMinSize;
+        slot.SizeFlagsHorizontal = enemy.SizeFlagsHorizontal;
+        slot.SizeFlagsVertical = enemy.SizeFlagsVertical;
+        slot.MouseFilter = Control.MouseFilterEnum.Ignore;
+
+        Node row = enemy.GetParent();
+        row.AddChild(slot);
+        row.MoveChild(slot, enemy.GetIndex());
+        row.RemoveChild(enemy);
+        enemy.QueueFree();
+        emptySlots.Add(slot);
+    }
+
+    private void spawnEnemy()
+    {
+        Control slot = emptySlots[random.Next(emptySlots.Count)];
+        PackedScene scene = enemyScenes[random.Next(enemyScenes.Count)];
+        Enemy enemy = (Enemy)scene.Instance();
+
+        Node row = slot.GetParent();
+        row.AddChild(enemy);
+        row.MoveChild(enemy, slot.GetIndex());
+        row.RemoveChild(slot);
+        slot.QueueFree();
+        emptySlots.Remove(slot);
+        registerEnemy(enemy);
+
+        //minions can't stay on the portal while enemies are alive
+        minionList.ForEach(m =>
+        {
+            if (m.target == portal)
+            {
+                m.target = automaticTarget();
+                m.setAction(NextAction.AUTO);
+            }
+        });
+    }
+
+    private void healEnemy(Enemy enemy)
+    {
+        if (enemy.currentHp > 0)
+        {
+            enemy.currentHp = Math.Min(enemy.currentHp + enemy.hp * RESPAWN_HEAL_PERCENT, enemy.hp);
+        }
     }
 
     public void reviveSignalRecived()
@@ -322,7 +414,10 @@ public class GameManager : Node
 
     public void gameOverSignalRecieved()
     {
-        
+        isGameOver = true;
+        GetTree().Paused = true;
+        PackedScene gameOverScene = GD.Load<PackedScene>("res://Scenes/GameOver.tscn");
+        AddChild(gameOverScene.Instance());
     }
 
 

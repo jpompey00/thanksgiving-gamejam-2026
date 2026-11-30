@@ -4,7 +4,7 @@ using System;
 public class Player : Unit, IFriendly
 {
     private const double HP = 100;
-    private const float DAMAGE_PER_ATTACK = 0;
+    private const float DAMAGE_PER_ATTACK = 1f;
     private const float ATTACK_SPEED = 0;
     private const double DEF = 5;
 
@@ -19,7 +19,7 @@ public class Player : Unit, IFriendly
     public bool isPlayer {get;}
     public float reviveCooldown;
 
-    public ProgressBar reviveProgressBar; 
+    public TextureProgress reviveProgressBar; 
     public Timer reviveCooldownTimer;
 
     public bool canRevive = true;
@@ -40,8 +40,8 @@ public class Player : Unit, IFriendly
 
     public override void _Ready()
     {
-        reviveProgressBar = GetNode<ProgressBar>("Respawn Bar");
-        healthBar = GetNode<ProgressBar>("Hp Bar");
+        reviveProgressBar = GetNode<TextureProgress>("Respawn Bar");
+        healthBar = GetNode<TextureProgress>("Hp Bar");
         reviveCooldownTimer = new Timer();
         reviveProgressBar.MaxValue = reviveCooldown;
         healthBar.MaxValue = currentHp;
@@ -53,7 +53,7 @@ public class Player : Unit, IFriendly
         
         healthBar.Value = currentHp;
         reviveProgressBar.Value = reviveCooldownTimer.WaitTime;
-        if(currentHp <= 0 && isDead)
+        if(currentHp <= 0 && !isDead)
         {
             emitGameOverSignal();
         }

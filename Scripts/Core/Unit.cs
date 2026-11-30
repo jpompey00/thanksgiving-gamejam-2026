@@ -14,8 +14,8 @@ public class Unit : Control
     public float damagePerAttack { get; set; }
     public float attackSpeed { get; set; }
     public Timer attackTimer { get; set; }
-    protected ProgressBar attackIntervalBar;
-    protected ProgressBar healthBar;
+    protected TextureProgress attackIntervalBar;
+    protected TextureProgress healthBar;
     public bool isDead;
 
     // Godot needs a parameterless constructor to instance Node scripts

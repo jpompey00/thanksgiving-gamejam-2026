@@ -26,7 +26,7 @@ public class Portal : Enemy, IPortal
     //need formula to increase these values by the level
 
     public double level;
-    public ProgressBar respawnProgressBar;
+    public TextureProgress respawnProgressBar;
 
     public Portal()
     : this(1)
@@ -44,8 +44,8 @@ public class Portal : Enemy, IPortal
     public override void _Ready()
     {   
         respawnTimerSetup();
-        respawnProgressBar = GetNode<ProgressBar>("Repawn Timer");
-        healthBar = GetNode<ProgressBar>("Hp Bar");
+        respawnProgressBar = GetNode<TextureProgress>("Respawn Timer");
+        healthBar = GetNode<TextureProgress>("Hp Bar");
         respawnProgressBar.MaxValue = respawnTimer.WaitTime;
         healthBar.MaxValue = hp;
         AddChild(respawnTimer);

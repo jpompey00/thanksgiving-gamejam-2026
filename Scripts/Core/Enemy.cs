@@ -62,8 +62,8 @@ public class Enemy : Unit
         addTargets("/root/Control/Field/MinionRow");
         addTargets("/root/Control/Field/PlayerRow");
 
-        attackIntervalBar = GetNode<ProgressBar>("Hit Timer");
-        healthBar = GetNode<ProgressBar>("Hp Bar");
+        attackIntervalBar = GetNode<TextureProgress>("Hit Timer");
+        healthBar = GetNode<TextureProgress>("Hp Bar");
         timerSetup();
 
         attackIntervalBar.MaxValue = attackTimer.WaitTime;
