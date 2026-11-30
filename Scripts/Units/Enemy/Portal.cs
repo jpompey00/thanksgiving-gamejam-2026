@@ -5,7 +5,7 @@ using System.Collections.Generic;
 //add way to make sure game doesn't just get stuck
 public class Portal : Enemy, IPortal
 {
-    private const double HP = 500;
+    private const double HP = 300;
     private const float DEF = 0f;
     private const float DAMAGE_PER_ATTACK = 0f;
     private const float ATTACK_SPEED = 0f;

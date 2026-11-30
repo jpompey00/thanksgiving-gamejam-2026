@@ -11,7 +11,7 @@ public class Monk : Minion
     private const float ATTACK_SPEED = 3f;
     private const double DEF = 25;
     private const float HP_REGEN = 0f;
-    private const float ABILITY1_COOLDOWN = 20f;
+    private const float ABILITY1_COOLDOWN = 19f;
     private const float ABILITY2_COOLDOWN = 4f;
     private const float THREAT_DECAY_RATE = 8f;
     private const int POSITION = 3;

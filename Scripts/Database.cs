@@ -43,6 +43,18 @@ public static class Database
         unit.damagePerAttack += 6;
     };
 
+    public static Action<Unit> AttackSpeedIncreaseLv3 = unit =>
+    {
+        unit.attackSpeed *= 0.65f;
+    };
+    public static Action<Unit> AttackIncreaseLv3 = unit =>
+    {
+        unit.damagePerAttack += 12;
+    };
+
+    //level 3 modifiers aren't offered before this level
+    const int LEVEL_3_MIN_LEVEL = 4;
+
     //must stay below the effects above, static fields are set in order
     static Modifier EnemyDefIncreaseLevel1 = new Modifier(EnemyDefIncreaseLv1, "Description", "res://Assets/Buffs/Def_Up.png");
     static Modifier EnemyDefIncreaseLevel2 = new Modifier(DefIncreaseLv2, "Greatly increases enemy defense", "res://Assets/Buffs/Def_Up.png");
@@ -50,6 +62,8 @@ public static class Database
     static Modifier EnemyAttackSpeedIncreaseLevel2 = new Modifier(AttackSpeedIncreaseLv2, "Greatly increases enemy attack speed", "res://Assets/Buffs/Attack_Speed_Up.png");
     static Modifier EnemyAttackIncreaseLevel1 = new Modifier(AttackIncreaseLv1, "Increases enemy damage", "res://Assets/Buffs/Attack_Up.png");
     static Modifier EnemyAttackIncreaseLevel2 = new Modifier(AttackIncreaseLv2, "Greatly increases enemy damage", "res://Assets/Buffs/Attack_Up.png");
+    static Modifier EnemyAttackSpeedIncreaseLevel3 = new Modifier(AttackSpeedIncreaseLv3, "Massively increases enemy attack speed", "res://Assets/Buffs/Attack_Speed_Up.png") { minLevel = LEVEL_3_MIN_LEVEL };
+    static Modifier EnemyAttackIncreaseLevel3 = new Modifier(AttackIncreaseLv3, "Massively increases enemy damage", "res://Assets/Buffs/Attack_Up.png") { minLevel = LEVEL_3_MIN_LEVEL };
 
     //must stay below the modifiers above
     public static readonly List<Modifier> EnemyModifiers = new List<Modifier>
@@ -59,7 +73,9 @@ public static class Database
         EnemyAttackSpeedIncreaseLevel1,
         EnemyAttackSpeedIncreaseLevel2,
         EnemyAttackIncreaseLevel1,
-        EnemyAttackIncreaseLevel2
+        EnemyAttackIncreaseLevel2,
+        EnemyAttackSpeedIncreaseLevel3,
+        EnemyAttackIncreaseLevel3
     };
 
     //friendly upgrades, general ones work on any minion
@@ -83,9 +99,10 @@ public static class Database
         {
             if (unit is Minion m)
             {
-                m.attackSpeed *= 0.9f;
+                m.attackSpeed *= 0.75f;
+                m.ability1CooldownTimer.WaitTime *= 0.75f;
             }
-        }, "Attack interval 10% shorter", "res://Assets/CardIcons/haste-icon-1.png", "Haste"),
+        }, "Attack interval and Ability 1 cooldown 25% shorter", "res://Assets/CardIcons/haste-icon-1.png", "Haste: Offense"),
         new Modifier(unit =>
         {
             if (unit is Minion m)
@@ -97,15 +114,15 @@ public static class Database
         {
             if (unit is Minion m)
             {
-                m.ability1CooldownTimer.WaitTime *= 0.85f;
-                m.ability2CooldownTimer.WaitTime *= 0.85f;
+                m.attackSpeed *= 0.75f;
+                m.ability2CooldownTimer.WaitTime *= 0.75f;
             }
-        }, "Ability cooldowns 15% shorter", "res://Assets/CardIcons/cooldown-icon-1.png", "Focus"),
+        }, "Attack interval and Ability 2 cooldown 25% shorter", "res://Assets/CardIcons/cooldown-icon-1.png", "Haste: Tactics"),
         new Modifier(unit =>
         {
             if (unit is Warrior w)
             {
-                w.abilityMultiplier += 0.5;
+                w.abilityMultiplier += 1.0;
             }
         }, "Warrior damage ability hits harder", "res://Assets/CardIcons/attack-icon-1.png", "Heavy Blow") { targetType = typeof(Warrior) },
         new Modifier(unit =>
@@ -119,16 +136,9 @@ public static class Database
         {
             if (unit is Warrior w)
             {
-                w.selfDamagePercent = Math.Max(w.selfDamagePercent - 0.03, 0);
+                w.selfHealPercent += 0.25;
             }
-        }, "Warrior damage ability costs 3% less HP", "res://Assets/CardIcons/defense-icon-1.png", "Reckless Vigor") { targetType = typeof(Warrior) },
-        new Modifier(unit =>
-        {
-            if (unit is Warrior w)
-            {
-                w.selfHealPercent += 0.05;
-            }
-        }, "Warrior heals 5% more HP on a killing blow", "res://Assets/CardIcons/attack-icon-1.png", "Bloodthirst") { targetType = typeof(Warrior) },
+        }, "Warrior heals 25% more HP on a killing blow", "res://Assets/CardIcons/attack-icon-1.png", "Bloodthirst") { targetType = typeof(Warrior) },
         new Modifier(unit =>
         {
             if (unit is Rouge r)
@@ -147,7 +157,7 @@ public static class Database
         {
             if (unit is Rouge r)
             {
-                r.defenseShredAmount = Math.Max(r.defenseShredAmount - 0.05f, 0f);
+                r.defenseShredAmount = Math.Max(r.defenseShredAmount - 0.15f, 0.1f);
             }
         }, "Rogue removes more enemy defense", "res://Assets/CardIcons/defense-icon-1.png", "Armor Breaker") { targetType = typeof(Rouge) },
         new Modifier(unit =>
@@ -161,7 +171,7 @@ public static class Database
         {
             if (unit is Monk m)
             {
-                m.attackSpeedShredAmount += 0.1f;
+                m.attackSpeedShredAmount += 0.25f;
             }
         }, "Monk slows enemy attacks more", "res://Assets/CardIcons/cooldown-icon-2.png", "Pressure Point") { targetType = typeof(Monk) },
         new Modifier(unit =>

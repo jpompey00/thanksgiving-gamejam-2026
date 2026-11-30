@@ -43,6 +43,8 @@ public class GameManager : Node
     readonly string[] startPages = { "res://Assets/Title-1.png", "res://Assets/Title-2.png" };
 
     const double RESPAWN_HEAL_PERCENT = 0.2;
+    //from this level on, enemies gain two modifiers per level
+    const int DOUBLE_MODIFIER_LEVEL = 5;
     List<PackedScene> enemyScenes = new List<PackedScene>();
     //blank placeholders holding the position of dead enemies
     List<Control> emptySlots = new List<Control>();
@@ -617,7 +619,12 @@ public class GameManager : Node
     {
         level++;
         updateLevelCounter();
-        activeModifiers.Add(Database.EnemyModifiers[random.Next(Database.EnemyModifiers.Count)]);
+        List<Modifier> available = Database.EnemyModifiers.Where(x => x.minLevel <= level).ToList();
+        int count = level >= DOUBLE_MODIFIER_LEVEL ? 2 : 1;
+        for (int i = 0; i < count; i++)
+        {
+            activeModifiers.Add(available[random.Next(available.Count)]);
+        }
     }
 
     private void updateLevelCounter()

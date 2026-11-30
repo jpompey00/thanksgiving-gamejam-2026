@@ -10,8 +10,8 @@ public class Rouge : Minion
     private const float ATTACK_SPEED = 2f;
     private const double DEF = 20;
     private const float HP_REGEN = 0f;
-    private const float ABILITY1_COOLDOWN = 15f;
-    private const float ABILITY2_COOLDOWN = 15f;
+    private const float ABILITY1_COOLDOWN = 14.5f;
+    private const float ABILITY2_COOLDOWN = 14.5f;
     private const float THREAT_DECAY_RATE = 5f;
     private const int POSITION = 2;
     private const bool IS_PLAYER = false;

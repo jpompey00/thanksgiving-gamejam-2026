@@ -12,7 +12,7 @@ public class Warrior : Minion
     private const double DEF = 40;
     private const float HP_REGEN = 0f;
     private const float ABILITY1_COOLDOWN = 5f;
-    private const float ABILITY2_COOLDOWN = 7.5f;
+    private const float ABILITY2_COOLDOWN = 5.5f;
     private const float THREAT_DECAY_RATE = 2f;
     private const int POSITION = 1;
     private const bool IS_PLAYER = false;
