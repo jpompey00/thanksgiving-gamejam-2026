@@ -46,6 +46,7 @@ public class Minion : Unit, IMinion, IFriendly
     private Enemy currentTarget;
     private Control targetIcon;
     private bool isSelected;
+    private static readonly Color COOLDOWN_TINT = new Color(0.3f, 0.3f, 0.3f);
 
     [Signal]
     public delegate void emitAttackSignal(NextAction action, Minion minion);
@@ -67,7 +68,7 @@ public class Minion : Unit, IMinion, IFriendly
         abilityTimerConfig(ability1CooldownTimer, ability1Cooldown);
         ability1CooldownTimer.Connect("timeout", this, nameof(ability1TimerTimeout));
         this.ability2CooldownTimer = new Timer();
-        abilityTimerConfig(ability2CooldownTimer, ability1Cooldown);
+        abilityTimerConfig(ability2CooldownTimer, ability2Cooldown);
         ability2CooldownTimer.Connect("timeout", this, nameof(ability2TimerTimeout));
 
 
@@ -103,6 +104,18 @@ public class Minion : Unit, IMinion, IFriendly
         if (currentHp <= 0 && !isDead)
         {
             hasDied();
+        }
+        updateAbilityIcon("AbilityContainer/Ability1", isAbility1OnCooldown);
+        updateAbilityIcon("AbilityContainer/Ability2", isAbility2OnCooldown);
+    }
+
+    //grays out an ability icon while it's on cooldown
+    private void updateAbilityIcon(string iconPath, bool onCooldown)
+    {
+        Control icon = GetNodeOrNull<Control>(iconPath);
+        if (icon != null)
+        {
+            icon.Modulate = onCooldown ? COOLDOWN_TINT : Colors.White;
         }
     }
 
@@ -191,6 +204,10 @@ public class Minion : Unit, IMinion, IFriendly
     {
         //overheal is allowed
         currentHp += heal;
+        if (!isDead)
+        {
+            spawnHealNumber(heal);
+        }
         // GD.Print("Heal inflicted by Ability");
     }
 
@@ -203,6 +220,7 @@ public class Minion : Unit, IMinion, IFriendly
             attackTimer.Start();
             setTargetIconVisible(true);
             updateSelectionPanel();
+            spawnVfx("Revive");
         }
     }
 

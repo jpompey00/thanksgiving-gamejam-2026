@@ -118,6 +118,7 @@ public class GameManager : Node
         }
 
         selectMinion(warrior);
+        updateLevelCounter();
 
         if (!hasSeenStartScreen)
         {
@@ -566,7 +567,13 @@ public class GameManager : Node
     public void nextLevel()
     {
         level++;
+        updateLevelCounter();
         activeModifiers.Add(Database.EnemyModifiers[random.Next(Database.EnemyModifiers.Count)]);
+    }
+
+    private void updateLevelCounter()
+    {
+        GetNode<RichTextLabel>("/root/Control/Level counter").Text = "Level " + level;
     }
 
     private void healEnemy(Enemy enemy)
@@ -612,14 +619,17 @@ public class GameManager : Node
         {
 
             minion.ability1(minion.target, minion);
+            //abilities are cast once per press
+            minion.setAction(NextAction.AUTO);
         }
         else if (action == NextAction.ABILITY_2)
         {
             minion.ability2(minion.target, minion);
+            minion.setAction(NextAction.AUTO);
         }
         else
         {
-            GD.Print(minion.Name + " attacks " + minion.target.Name);
+            // GD.Print(minion.Name + " attacks " + minion.target.Name);
             minion.target.calculateDamage(minion.damagePerAttack);
         }
     }

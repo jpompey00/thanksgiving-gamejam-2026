@@ -54,6 +54,7 @@ public class Warrior : Minion
                 w.selfHeal();
             }
             GD.Print(w.Name + " uses damage ability on " + enemy.Name);
+            enemy.spawnVfx("Warrior_Attack");
             enemy.calculateDamage(damage);
             minion.raiseThreat(40);
             minion.isAbility1OnCooldown = true;
@@ -63,7 +64,9 @@ public class Warrior : Minion
     static Action<Enemy, Minion> stunAbility = (enemy, minion) =>
     {
         //start a pause timer on the game manager, which pauses the enemy's attack
+        GD.Print(minion.Name + " uses stun ability on " + enemy.Name);
         enemy.stunTimerStart(((Warrior)minion).stunDuration);
+        enemy.spawnVfx("Stun");
         minion.raiseThreat(100);
         minion.isAbility2OnCooldown = true;
         minion.startAbilityTimer(minion.ability2CooldownTimer);
@@ -91,12 +94,14 @@ public class Warrior : Minion
     public void selfDamage()
     {
         currentHp -= selfDamageAmount;
-        GD.Print("Self Damage inflicted by Ability");
+        spawnDamageNumber(selfDamageAmount, FRIENDLY_DAMAGE_COLOR);
+        // GD.Print("Self Damage inflicted by Ability");
     }
 
     public void selfHeal()
     {
         currentHp += selfHealAmount;
+        spawnHealNumber(selfHealAmount);
         // GD.Print("Self Heal inflicted by Ability");
     }
 

@@ -32,6 +32,7 @@ public class Enemy : Unit
     protected HBoxContainer buffContainer;
     protected HBoxContainer debuffContainer;
     private const int MAX_BUFF_ICONS = 4;
+    private static readonly Color POISON_DAMAGE_COLOR = new Color(0.75f, 0.4f, 1f);
     private Panel hoverPanel;
 
 
@@ -267,7 +268,8 @@ public class Enemy : Unit
     public void dotTimerTimeout()
     {
         currentHp = currentHp - dotStregnth;
-        GD.Print(dotStregnth + " As DOT Damage");
+        // GD.Print(dotStregnth + " As DOT Damage");
+        spawnDamageNumber(dotStregnth, POISON_DAMAGE_COLOR);
         dotCounter--;
         if(dotCounter <= 0)
         {
@@ -364,7 +366,7 @@ public class Enemy : Unit
         Unit target = selectTarget();
         if (target != null)
         {
-            GD.Print(this.Name + " attacks " + target.Name);
+            // GD.Print(this.Name + " attacks " + target.Name);
             thrust();
             target.calculateDamage(damagePerAttack);
         }

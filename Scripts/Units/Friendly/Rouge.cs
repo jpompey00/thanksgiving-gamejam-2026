@@ -40,7 +40,9 @@ public class Rouge : Minion
         {
             Rouge r = (Rouge)minion;
             //Dot ability, tag enemy, use variable to add dot counter and strenghth from this class, to enemy.cs 
+            GD.Print(r.Name + " uses poison ability on " + enemy.Name);
             enemy.damageOverTime(r.dotCount,r.dotDamage);
+            enemy.spawnVfx("Poision");
             r.raiseThreat(30);
             r.isAbility1OnCooldown = true;
             r.startAbilityTimer(r.ability1CooldownTimer);
@@ -51,7 +53,9 @@ public class Rouge : Minion
         if (enemy != null && minion != null && minion is Rouge)
         {
             Rouge r = (Rouge)minion;
+            GD.Print(r.Name + " uses defense shred ability on " + enemy.Name);
             enemy.defenseDebuff(r.defenseShredAmount, r.defenseShredTime);
+            enemy.spawnVfx("Defense_Down");
             r.raiseThreat(20);
             r.isAbility2OnCooldown = true;
             r.startAbilityTimer(r.ability2CooldownTimer);

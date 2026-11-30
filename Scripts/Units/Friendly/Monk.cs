@@ -44,6 +44,7 @@ public class Monk : Minion
         {
             //need formula for this.
             Monk w = (Monk)minion;
+            GD.Print(w.Name + " uses heal ability");
             w.healAllAllies(w.healAmount);
             w.raiseThreat(60);
             w.isAbility1OnCooldown = true;
@@ -55,7 +56,9 @@ public class Monk : Minion
         if (enemy != null && minion != null && minion is Monk)
         {
             Monk m = (Monk)minion;
+            GD.Print(m.Name + " uses slow ability on " + enemy.Name);
             enemy.attackSpeedDebuff(m.attackSpeedShredAmount, m.attackSpeedShredTime);
+            enemy.spawnVfx("Speed_Down");
             m.raiseThreat(20);
             m.isAbility2OnCooldown = true;
             m.startAbilityTimer(minion.ability2CooldownTimer);
@@ -85,7 +88,7 @@ public class Monk : Minion
     public void selfDamage()
     {
         currentHp -= 10;
-        GD.Print("Self Damage inflicted by Ability");
+        // GD.Print("Self Damage inflicted by Ability");
     }
 
     public void healAllAllies(double amt)
@@ -96,6 +99,10 @@ public class Monk : Minion
             {  
                 Minion m = (Minion) child;
                 m.heal(amt); 
+                if (!m.isDead)
+                {
+                    m.spawnVfx("Heal");
+                }
             }
         }
     }
