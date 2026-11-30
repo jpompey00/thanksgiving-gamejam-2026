@@ -51,4 +51,15 @@ public static class Database
     static Modifier EnemyAttackIncreaseLevel1 = new Modifier(AttackIncreaseLv1, "Increases enemy damage", "res://Assets/Buffs/Attack_Up.png");
     static Modifier EnemyAttackIncreaseLevel2 = new Modifier(AttackIncreaseLv2, "Greatly increases enemy damage", "res://Assets/Buffs/Attack_Up.png");
 
+    //must stay below the modifiers above
+    public static readonly List<Modifier> EnemyModifiers = new List<Modifier>
+    {
+        EnemyDefIncreaseLevel1,
+        EnemyDefIncreaseLevel2,
+        EnemyAttackSpeedIncreaseLevel1,
+        EnemyAttackSpeedIncreaseLevel2,
+        EnemyAttackIncreaseLevel1,
+        EnemyAttackIncreaseLevel2
+    };
+
 }

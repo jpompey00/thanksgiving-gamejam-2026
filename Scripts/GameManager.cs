@@ -35,6 +35,10 @@ public class GameManager : Node
     List<Control> emptySlots = new List<Control>();
     Random random = new Random();
 
+    int level = 1;
+    //enemy modifiers collected so far, applied to every spawned enemy
+    List<Modifier> activeModifiers = new List<Modifier>();
+
 
 
     public override void _Ready()
@@ -379,6 +383,7 @@ public class GameManager : Node
         Control slot = emptySlots[random.Next(emptySlots.Count)];
         PackedScene scene = enemyScenes[random.Next(enemyScenes.Count)];
         Enemy enemy = (Enemy)scene.Instance();
+        enemy.applyModifiers(activeModifiers);
 
         Node row = slot.GetParent();
         row.AddChild(enemy);
@@ -397,6 +402,12 @@ public class GameManager : Node
                 m.setAction(NextAction.AUTO);
             }
         });
+    }
+
+    public void nextLevel()
+    {
+        level++;
+        activeModifiers.Add(Database.EnemyModifiers[random.Next(Database.EnemyModifiers.Count)]);
     }
 
     private void healEnemy(Enemy enemy)

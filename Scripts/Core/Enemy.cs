@@ -279,6 +279,15 @@ public class Enemy : Unit
         this.attackSpeed = originalAttackSpeed;
     }
 
+    //run before the enemy is added to the scene, so timers and bars use the new stats
+    public void applyModifiers(List<Modifier> activeModifiers)
+    {
+        activeModifiers.ForEach(m => m.modifierEffect(this));
+        originalAttackSpeed = attackSpeed;
+        originalDefense = (float)def;
+        currentHp = hp;
+    }
+
     public void sendDeathSignal(Enemy enemy)
     {
         EmitSignal(nameof(emitDeathSignal), enemy);
